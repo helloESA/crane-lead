@@ -14,10 +14,15 @@
   <!-- Flight HUD: hybrid Ace Combat target box, Pilotwings tapes,
        squadron formation panel, diegetic wood/cloth/brass materials. -->
   <section id="hud" hidden>
-    <div id="headingTape"><span id="headingText">NE 045° E</span></div>
+    <div id="headingTape" aria-label="Heading tape">
+      <div id="headingStrip"></div>
+      <div id="headingMarker"></div>
+      <span id="headingText">045°</span>
+    </div>
+    <div id="gateStrip" aria-label="Gate progress"></div>
     <div id="gateLabel">FORMATION GATE · 240 m</div>
     <div id="targetBox"><i></i><i></i><i></i><i></i></div>
-    <div id="velocityVector">◎</div>
+    <div id="velocityVector"><svg viewBox="0 0 60 44"><circle cx="30" cy="20" r="11"/><path d="M4 20h13M43 20h13M30 2v7"/></svg><span>VEL</span></div>
     <div id="pointPopup" hidden>+800 CLEAN GATE ×8</div>
     <div id="banner" hidden>FORMATION HOLDING ×8</div>
     <div id="warning" hidden>⚠ RIBBON TENSION · RIGHT WING</div>
@@ -33,9 +38,9 @@
     <aside id="formationPanel" class="panel">
       <b>FORMATION V · 27</b>
       <div id="vDiagram"></div>
-      <div id="integrityLine">Integrity <b id="integrityVal">92%</b> ·
-        <span id="sefLine">Old Sef <b id="sefVal">100 s</b></span></div>
-      <div id="forecast"><b>Next 10 s:</b> <span id="forecastText">shear right 14 kt</span></div>
+      <div id="integrityLine">Integrity <b id="integrityVal">92%</b> · <span id="sefLine">Sef <b id="sefVal">100 s</b></span></div>
+      <div id="windLine"><span id="windArrow">➤</span><b>WIND <span id="windVal">14 kt</span> <span id="windFrom">SE</span></b></div>
+      <div id="forecast"><b>Next 10 s:</b> <span id="forecastText">shear L, Sef 25 s</span></div>
     </aside>
 
     <aside id="decisionCard" class="panel" hidden>
@@ -45,17 +50,29 @@
     </aside>
 
     <div id="radio" hidden><b id="radioWho">Old Sef</b> <span id="radioText"></span></div>
-    <div id="tutorial">A/D bank gently · W/S pedals · ↑/↓ pitch · C camera</div>
+    <div id="tutorial">A/D bank gently · W/S pedals · ↑/↓ pitch · F flap · C camera</div>
 
     <footer id="dashboard">
-      <div class="gauge"><label>SPEED</label><strong><span id="spdVal">86</span><small> KM/H</small></strong></div>
+      <div class="gauge"><label>SPEED</label><strong><span id="spdVal">86</span><small> KM/H</small></strong>
+        <div id="pedalRow"><span>PEDAL</span><div id="pedalBar"><div id="pedalFill"></div></div><b id="pedalVal">62%</b></div>
+        <div id="flapRow"><span>FLAP</span><i data-flap="0">0</i><i data-flap="1">1</i><i data-flap="2">2</i></div>
+      </div>
+      <div id="attitude" aria-label="Attitude and bank indicator">
+        <div id="attitudeDisc"><div id="attitudeSky"></div><div id="attitudeGround"></div>
+          <div id="attitudeLadder"><i></i><i></i><i></i></div></div>
+        <svg id="attitudeWings" viewBox="0 0 80 40"><path d="M4 22h24l6-6 6 6h36M40 16v10"/></svg>
+        <div id="bankTicks"><i></i><i></i><i class="zero"></i><i></i><i></i></div>
+        <label>ATTITUDE</label>
+      </div>
       <div id="integrityBox">
         <div id="integrityHead"><span>FORMATION INTEGRITY</span><b id="integrityState">STABLE</b></div>
         <div id="integrityBar"><div id="integrityFill"></div></div>
         <div id="dashNote">Pedal cadence ok · hold the V through the gate</div>
       </div>
       <div class="gauge right"><label>ALTITUDE · HDG <span id="hdgVal">045°</span></label>
-        <strong><span id="altVal">2,400</span><small> FT</small></strong></div>
+        <strong><span id="altVal">2,400</span><small> FT</small></strong>
+        <div id="vsiRow"><span>V/S</span><b id="vsiVal">▲ 1.4 m/s</b></div>
+      </div>
     </footer>
   </section>
 

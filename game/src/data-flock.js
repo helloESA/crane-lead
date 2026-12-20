@@ -20,10 +20,10 @@ const TRAITS = [
 // two arms. Returns local offsets; the flight model adds lag and drift.
 export function flockSlots() {
   return NAMES.map((name, i) => {
-    if (i === 0) return { name, trait: TRAITS[i], side: 1, rank: 4, dx: 23.4, dy: 0.8, dz: 5.6 };
+    if (i === 0) return { name, trait: TRAITS[i], side: 1, rank: 4, dx: 27.8, dy: 0.8, dz: 13.6 };
     const side = i % 2 === 0 ? 1 : -1;
     const rank = Math.ceil(i / 2);
-    return { name, trait: TRAITS[i], side, rank, dx: side * (9 + rank * 3.6), dy: 2 - rank * 0.3, dz: rank * 1.4 };
+    return { name, trait: TRAITS[i], side, rank, dx: side * (11 + rank * 4.2), dy: 2 - rank * 0.3, dz: rank * 3.4 };
   });
 }
 

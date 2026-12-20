@@ -11,7 +11,7 @@ export function newFlight(leg, rig) {
   return {
     leg, rig, course, gateIndex: 0,
     pos: { x: 0, y: 75, z: 0 }, yaw: 0, pitch: 0, roll: 0,
-    speed: 24, pedal: 0.62, turnRate: 0,
+    speed: 24, pedal: 0.62, turnRate: 0, flap: 0, vsi: 0, windKt: leg.wind, windFrom: 90,
     integrity: 92, strainL: 0.25, strainR: 0.25, looseL: false, looseR: false,
     sefEnergy: 100, sefLoose: false, flockEnergy: 100,
     score: 0, multiplier: 1, cleanStreak: 0, tickClock: 0,
@@ -34,10 +34,10 @@ export function stepFlight(f, input, dt) {
   // Pedal throttle and turn discipline: speed answers the pedals,
   // bank answers the stick, and hard bank at speed strains the ribbons.
   f.pedal = clamp(f.pedal + input.pedal * dt * 0.55, 0, 1);
-  const targetSpeed = 13 + f.pedal * 25 * f.rig.pedal;
+  const targetSpeed = 13 + f.pedal * 25 * f.rig.pedal - f.flap * 2.2;
   f.speed += (targetSpeed - f.speed) * dt * 0.55 - Math.sin(f.pitch) * dt * 7;
   f.speed = clamp(f.speed, 8, 44);
-  f.stall = f.speed < 15.5;
+  f.stall = f.speed < 15.5 - f.flap * 1.6;
   const bank = clamp(input.turn, -1, 1);
   f.roll += (bank * 0.85 - f.roll) * dt * 5;
   f.turnRate = bank * 0.62 * f.rig.turn * clamp(f.speed / 24, 0.6, 1.35);
@@ -50,6 +50,9 @@ export function stepFlight(f, input, dt) {
   f.pos.y += Math.sin(f.pitch) * f.speed * dt;
   f.pos.z += -Math.cos(f.yaw) * Math.cos(f.pitch) * f.speed * dt;
   f.pos.y = clamp(f.pos.y, 1.5, 150);
+  f.vsi += (Math.sin(f.pitch) * f.speed - f.vsi) * Math.min(1, dt * 4);
+  f.windKt = Math.max(0, Math.round(f.leg.wind + Math.sin(f.time * 0.7) * 3));
+  f.windFrom = (headingDeg(f) + (Math.sin(f.time * 0.7 + f.pos.z * 0.01) > 0 ? 90 : 270)) % 360;
 
   updateFormation(f, bank, shearGust, dt);
   updateGates(f);

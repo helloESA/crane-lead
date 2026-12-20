@@ -27,7 +27,7 @@ export function showTitle(game, actions) {
     `<p>9 migration legs · 3 pedal gliders · 27 named cranes · 24 feats.
      ${done ? `Legs roosted: <b>${done}/9</b> · feats earned: <b>${game.feats.size}/24</b>.` : 'Old Sef is waiting on the reed roost.'}</p>
      <p>Controls: <b>A/D</b> bank gently · <b>W/S</b> pedals · <b>↑/↓</b> pitch ·
-     <b>C</b> chase/cockpit · <b>1/2</b> decision card · mouse drag steers.</p>`;
+     <b>F</b> flap · <b>C</b> chase/cockpit · <b>1/2</b> decision · mouse drag steers.</p>`;
   nav([
     [`▶ Fly Leg ${game.legIndex + 1} · ${LEGS[game.legIndex].name}`, () => actions.fly(game.legIndex)],
     ['Migration Map', () => showMap(game, actions), true],

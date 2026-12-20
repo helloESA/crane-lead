@@ -34,6 +34,26 @@ export function showFeat(name) {
   setTimeout(() => { $('featToast').hidden = true; }, 3400);
 }
 
+// Heading tape: a tick strip that slides under a fixed brass marker.
+// 1 degree = 0.42cqw of strip travel, repeated so it wraps seamlessly.
+const DEG_CQW = 0.42;
+let tapeBuilt = false;
+function buildHeadingTape() {
+  if (tapeBuilt) return;
+  tapeBuilt = true;
+  const strip = $('headingStrip');
+  for (let rep = -1; rep <= 1; rep++) {
+    for (let deg = 0; deg < 360; deg += 15) {
+      const tick = document.createElement('i');
+      const major = deg % 45 === 0;
+      tick.className = major ? 'major' : '';
+      tick.textContent = major ? COMPASS[deg / 45] : deg % 30 === 0 ? String(deg / 10).padStart(2, '0') : '';
+      tick.style.left = ((rep * 360 + deg) * DEG_CQW) + 'cqw';
+      strip.appendChild(tick);
+    }
+  }
+}
+
 export function buildVDiagram(flight) {
   const box = $('vDiagram');
   box.innerHTML = '';
@@ -44,8 +64,8 @@ export function buildVDiagram(flight) {
   flight.cranes.forEach(c => {
     const dot = document.createElement('i');
     dot.dataset.name = c.name;
-    dot.style.left = (50 + c.dx * 0.46) + '%';
-    dot.style.top = (10 + c.rank * 6.4) + '%';
+    dot.style.left = (50 + c.dx * 0.34) + '%';
+    dot.style.top = (12 + c.rank * 5.4) + '%';
     if (c.name === 'Old Sef') dot.className = 'sef';
     box.appendChild(dot);
   });
@@ -54,9 +74,11 @@ export function buildVDiagram(flight) {
 export function updateHud(flight, renderer) {
   const f = flight;
   const hdg = headingDeg(f);
-  const compass = COMPASS[Math.round(hdg / 45) % 8];
-  const nextCompass = COMPASS[(Math.round(hdg / 45) + 1) % 8];
-  $('headingText').textContent = `${compass} ${String(hdg).padStart(3, '0')}° ${nextCompass}`;
+  buildHeadingTape();
+  // Strip slides so the current heading sits under the centre marker.
+  $('headingStrip').style.transform =
+    `translateX(calc(17cqw - ${hdg * DEG_CQW}cqw))`;
+  $('headingText').textContent = `${String(hdg).padStart(3, '0')}°`;
   $('hdgVal').textContent = String(hdg).padStart(3, '0') + '°';
   $('spdVal').textContent = Math.round(f.speed * 3.6);
   $('altVal').textContent = Math.max(0, Math.round(f.pos.y * 32)).toLocaleString('en-US');
@@ -64,6 +86,39 @@ export function updateHud(flight, renderer) {
   $('legTitle').textContent = `LEG ${f.leg.n} · ${f.leg.name.toUpperCase()}`;
   const dark = Math.max(0, Math.ceil(f.darkLeft));
   $('darkVal').textContent = `${Math.floor(dark / 60)}:${String(dark % 60).padStart(2, '0')}`;
+
+  // Dashboard instruments: pedal bar, flap lamps, attitude, V/S, wind.
+  $('pedalFill').style.width = Math.round(f.pedal * 100) + '%';
+  $('pedalVal').textContent = Math.round(f.pedal * 100) + '%';
+  document.querySelectorAll('#flapRow i').forEach(el =>
+    el.classList.toggle('lit', Number(el.dataset.flap) === f.flap));
+  const vsi = f.vsi || 0;
+  $('vsiVal').textContent = `${vsi >= 0.15 ? '▲' : vsi <= -0.15 ? '▼' : '◆'} ${Math.abs(vsi).toFixed(1)} m/s`;
+  $('vsiVal').style.color = vsi < -2.5 ? '#ff8fa3' : '#fff';
+  const disc = $('attitudeDisc');
+  disc.style.transform = `rotate(${(-f.roll * 180 / Math.PI).toFixed(1)}deg)`;
+  const pitchShift = Math.max(-26, Math.min(26, f.pitch * 90));
+  $('attitudeSky').style.transform = `translateY(${pitchShift}%)`;
+  $('attitudeGround').style.transform = `translateY(${pitchShift}%)`;
+  $('attitudeLadder').style.transform = `translateY(${pitchShift}%)`;
+  const windRel = ((f.windFrom - hdg + 540) % 360) - 180;
+  $('windArrow').style.transform = `rotate(${windRel + 90}deg)`;
+  $('windVal').textContent = `${f.windKt} kt`;
+  $('windFrom').textContent = COMPASS[Math.round(f.windFrom / 45) % 8];
+
+  // Gate progress strip: every gate, the active one, distance to it.
+  const fc0 = forecast(f);
+  const strip = $('gateStrip');
+  const gateCells = f.course.gates.map((g, i) => {
+    const cls = g.clean === true ? 'done' : g.clean === false ? 'broken'
+      : i === f.gateIndex ? 'active' : '';
+    const mark = g.clean === true ? '✓' : g.clean === false ? '✗' : i + 1;
+    return `<i class="${cls}">${mark}</i>`;
+  }).join('<span class="track"><b style="width:100%"></b></span>');
+  const runwayCls = f.gateIndex >= f.course.gates.length ? 'active' : '';
+  strip.innerHTML = `<span>GATES</span>${gateCells}` +
+    `<span class="track"><b style="width:${f.gateIndex >= f.course.gates.length ? 100 : 35}%"></b></span>` +
+    `<i class="${runwayCls}">⌂</i><span>${fc0.dist} m</span>`;
 
   const items = [];
   f.course.gates.forEach((g, i) => {
@@ -84,7 +139,7 @@ export function updateHud(flight, renderer) {
 
   const fc = forecast(f);
   $('forecastText').textContent =
-    `shear ${fc.shearSide} ${fc.shearKt} kt · push on = Old Sef ${fc.sefIn10} s`;
+    `shear ${fc.shearSide[0].toUpperCase()}, Sef ${fc.sefIn10} s`;
 
   const worst = Math.max(f.strainL, f.strainR);
   const warn = $('warning');
@@ -99,7 +154,7 @@ export function updateHud(flight, renderer) {
 
   $('dashNote').textContent = f.stall ? 'Nose dropping — pedal W to recover speed'
     : f.gateIndex >= f.course.gates.length ? 'Runway ahead — slow to 110 km/h, flare, touch down'
-    : `Pedal ${Math.round(f.pedal * 100)}% · gate ${Math.min(f.gateIndex + 1, f.course.gates.length)}/${f.course.gates.length} · multiplier x${f.multiplier}`;
+    : `Gate ${Math.min(f.gateIndex + 1, f.course.gates.length)}/${f.course.gates.length} · multiplier x${f.multiplier} · bank gently, hold the V`;
 
   // Target box and label track the active gate (or the runway).
   const gate = f.course.gates[f.gateIndex];

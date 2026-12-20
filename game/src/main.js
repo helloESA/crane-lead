@@ -164,6 +164,8 @@ function stageShot(name) {
   flight.yaw = Math.atan2(gate.x - flight.pos.x, flight.pos.z - gate.z);
   flight.speed = 24; flight.score = 4280; flight.multiplier = 8; flight.cleanStreak = 7;
   flight.integrity = 82; flight.strainR = 0.78; flight.sefEnergy = 34;
+  flight.roll = 0.18; flight.pitch = 0.07; flight.vsi = 1.6; flight.flap = 1;
+  flight.windKt = 14; flight.windFrom = 135;
   flight.breakdown = { gates: 2400, holding: 860, saves: 100, sef: 150, landing: 200 };
   game.mode = 'fly';
   document.getElementById('screen').hidden = true;
@@ -206,6 +208,11 @@ function frame(now) {
   for (const code of presses) {
     if (code === 'KeyC' && game.mode === 'fly')
       game.view = game.view === 'chase' ? 'cockpit' : 'chase';
+    if (code === 'KeyF' && game.mode === 'fly') {
+      flight.flap = (flight.flap + 1) % 3;
+      showBanner(`FLAP ${flight.flap}${flight.flap === 2 ? ' · SLOW AND STEADY' : ''}`, 1.4);
+      sfx.decisionChime();
+    }
     if (code === 'Digit1') decide(1);
     if (code === 'Digit2') decide(2);
     if (code === 'Escape' && game.mode === 'fly') { game.mode = 'title'; showTitle(game, actions); }
