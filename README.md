@@ -1,5 +1,12 @@
 # CRANE LEAD — 9 migration legs, 3 pedal gliders, 27 named cranes, 24 feats: hold the V through every formation gate before dark
 
+[![make.fun bounty](https://make.fun/badge/best-flight-game-20261220-1200.svg)](https://make.fun/bounty/best-flight-game-20261220-1200)
+[![rank](https://make.fun/badge/best-flight-game-20261220-1200/helloESA/crane-lead/rank.svg)](https://make.fun/bounty/best-flight-game-20261220-1200)
+[![reward](https://make.fun/badge/best-flight-game-20261220-1200/helloESA/crane-lead/reward.svg)](https://make.fun/bounty/best-flight-game-20261220-1200)
+
+Bounty: [Make the best flight game](https://make.fun/bounty/best-flight-game-20261220-1200)
+
+
 A flight formation simulator. You pilot a pedal glider at the point of a
 V of 27 named cranes. Thread every Formation Gate with the whole flock
 inside, keep the slipstream ribbons taut with smooth turns, watch Old
