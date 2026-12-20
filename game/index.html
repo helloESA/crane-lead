@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRANE LEAD — Flight Formation Simulator</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="stage" aria-label="Crane Lead: pedal glider formation flight game">
+  <canvas id="gl"></canvas>
+
+  <!-- Flight HUD: hybrid Ace Combat target box, Pilotwings tapes,
+       squadron formation panel, diegetic wood/cloth/brass materials. -->
+  <section id="hud" hidden>
+    <div id="headingTape"><span id="headingText">NE 045° E</span></div>
+    <div id="gateLabel">FORMATION GATE · 240 m</div>
+    <div id="targetBox"><i></i><i></i><i></i><i></i></div>
+    <div id="velocityVector">◎</div>
+    <div id="pointPopup" hidden>+800 CLEAN GATE ×8</div>
+    <div id="banner" hidden>FORMATION HOLDING ×8</div>
+    <div id="warning" hidden>⚠ RIBBON TENSION · RIGHT WING</div>
+    <div id="sefTag" hidden>Old Sef −12 s</div>
+
+    <aside id="checklist" class="panel">
+      <b id="legTitle">LEG 4 · DELTA DAWN</b>
+      <div id="scoreLine">SCORE <b id="scoreVal">0</b></div>
+      <ul id="checkItems"></ul>
+      <div id="darkLine">Land before dark <b id="darkVal">2:20</b></div>
+    </aside>
+
+    <aside id="formationPanel" class="panel">
+      <b>FORMATION V · 27</b>
+      <div id="vDiagram"></div>
+      <div id="integrityLine">Integrity <b id="integrityVal">92%</b> ·
+        <span id="sefLine">Old Sef <b id="sefVal">100 s</b></span></div>
+      <div id="forecast"><b>Next 10 s:</b> <span id="forecastText">shear right 14 kt</span></div>
+    </aside>
+
+    <aside id="decisionCard" class="panel" hidden>
+      <b>DECISION</b>
+      <button id="decisionThermal">1 · RIDE THERMAL<br><span>+40 s dark · flock recovers</span></button>
+      <button id="decisionPush">2 · PUSH ON<br><span>fast · Old Sef −18 s</span></button>
+    </aside>
+
+    <div id="radio" hidden><b id="radioWho">Old Sef</b> <span id="radioText"></span></div>
+    <div id="tutorial">A/D bank gently · W/S pedals · ↑/↓ pitch · C camera</div>
+
+    <footer id="dashboard">
+      <div class="gauge"><label>SPEED</label><strong><span id="spdVal">86</span><small> KM/H</small></strong></div>
+      <div id="integrityBox">
+        <div id="integrityHead"><span>FORMATION INTEGRITY</span><b id="integrityState">STABLE</b></div>
+        <div id="integrityBar"><div id="integrityFill"></div></div>
+        <div id="dashNote">Pedal cadence ok · hold the V through the gate</div>
+      </div>
+      <div class="gauge right"><label>ALTITUDE · HDG <span id="hdgVal">045°</span></label>
+        <strong><span id="altVal">2,400</span><small> FT</small></strong></div>
+    </footer>
+  </section>
+
+  <!-- Screens: logo lives here, where it is relevant, never in the HUD. -->
+  <section id="screen" hidden>
+    <div id="screenCard">
+      <div id="logoRow">
+        <svg id="logoMark" viewBox="0 0 46 34" aria-hidden="true">
+          <path d="M23 4 L6 24 M23 4 L40 24" stroke="#17301f" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M6 24 Q2 18 8 16 Q12 20 6 24Z M40 24 Q44 18 38 16 Q34 20 40 24Z" fill="#f8f9fa" stroke="#17301f" stroke-width="2"/>
+          <circle cx="23" cy="4" r="4" fill="#b30f22"/>
+          <path d="M10 29 Q23 24 36 29" stroke="#2a9d8f" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <h1>CRANE LEAD</h1>
+          <p id="subtitle">FLIGHT FORMATION SIMULATOR</p>
+        </div>
+      </div>
+      <p id="screenIntro">Lead 27 named cranes through every Formation Gate before dark.
+        Smooth turns keep the slipstream ribbons taut; yank the bank and the V snaps.</p>
+      <div id="screenBody"></div>
+      <nav id="screenNav"></nav>
+    </div>
+  </section>
+  <div id="featToast" hidden>🔔 FEAT · <b id="featName"></b></div>
+  <p id="status" role="status" aria-live="polite"></p>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

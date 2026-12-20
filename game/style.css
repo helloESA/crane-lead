@@ -1,0 +1,174 @@
+/* Crane Lead HUD and screens: wood, cloth, brass and cream materials.
+   Typography: Cinzel display for the logo, Fredoka general, Nunito small. */
+@font-face { font-family: 'Cinzel'; src: url('./fonts/cinzel-900.woff2') format('woff2'); font-weight: 900; }
+@font-face { font-family: 'Fredoka'; src: url('./fonts/fredoka-600.woff2') format('woff2'); font-weight: 600; }
+@font-face { font-family: 'Fredoka'; src: url('./fonts/fredoka-700.woff2') format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Nunito'; src: url('./fonts/nunito-700.woff2') format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Nunito'; src: url('./fonts/nunito-800.woff2') format('woff2'); font-weight: 800; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: #17301f; overflow: hidden; }
+body { display: grid; place-items: center; font-family: Fredoka, system-ui, sans-serif; }
+#stage {
+  position: relative; width: min(100vw, 160vh); aspect-ratio: 8 / 5;
+  container-type: size; overflow: hidden; background: #a8dcec;
+  box-shadow: 0 12px 50px rgba(0,0,0,.5);
+}
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+#hud { position: absolute; inset: 0; pointer-events: none; color: #17301f; }
+.panel {
+  position: absolute; background: rgba(250,243,220,.96); border: 2px solid #b08968;
+  border-radius: 1.4cqw; padding: 1.1cqw 1.3cqw; font-family: Nunito, sans-serif;
+  font-size: 1.62cqw; line-height: 1.42; color: #3d2b1f;
+  box-shadow: 0 4px 14px rgba(61,43,31,.28);
+}
+.panel b { font-family: Fredoka, sans-serif; }
+#checklist { left: 1.6%; top: 12%; width: 21.5%; }
+#checklist ul { margin: .4cqw 0; padding: 0; list-style: none; }
+#scoreLine { font-size: 2cqw; }
+#scoreLine b { color: #386641; }
+#darkLine b { color: #b30f22; }
+#formationPanel { right: 1.6%; top: 12%; width: 20.5%; }
+#vDiagram { position: relative; height: 6.2cqw; margin: .4cqw 0; }
+#vDiagram i {
+  position: absolute; width: 1.15cqw; height: 1.15cqw; border-radius: 50%;
+  background: #f8f9fa; border: 2px solid #495057; transform: translate(-50%,-50%);
+}
+#vDiagram i.leader { background: #ffb703; border-color: #17301f; width: 1.5cqw; height: 1.5cqw; }
+#vDiagram i.sef { background: #b30f22; border-color: #fff; }
+#vDiagram i.loose { background: #ffd166; }
+#sefLine { color: #b30f22; font-weight: 800; }
+#forecast { margin-top: .5cqw; }
+
+#headingTape {
+  position: absolute; top: 2.2%; left: 50%; transform: translateX(-50%);
+  background: rgba(23,48,31,.88); color: #fff; border: 2px solid #d9c7a7;
+  border-radius: 1.2cqw; padding: .55cqw 2.2cqw; font-weight: 700; font-size: 2.1cqw;
+  letter-spacing: .35cqw; white-space: nowrap;
+}
+#gateLabel {
+  position: absolute; transform: translate(-50%,-130%);
+  background: #ffb703; color: #3a2a00; font-weight: 700; font-size: 1.7cqw;
+  padding: .35cqw 1.3cqw; border-radius: 999px; white-space: nowrap;
+}
+#targetBox { position: absolute; width: 15cqw; height: 15cqw; transform: translate(-50%,-50%); }
+#targetBox i { position: absolute; width: 3cqw; height: 3cqw; border: 0 solid #17301f; }
+#targetBox i:nth-child(1) { left: 0; top: 0; border-left-width: .55cqw; border-top-width: .55cqw; }
+#targetBox i:nth-child(2) { right: 0; top: 0; border-right-width: .55cqw; border-top-width: .55cqw; }
+#targetBox i:nth-child(3) { right: 0; bottom: 0; border-right-width: .55cqw; border-bottom-width: .55cqw; }
+#targetBox i:nth-child(4) { left: 0; bottom: 0; border-left-width: .55cqw; border-bottom-width: .55cqw; }
+#velocityVector {
+  position: absolute; transform: translate(-50%,-50%); font-size: 3.2cqw;
+  color: #17301f; font-weight: 700;
+}
+#pointPopup {
+  position: absolute; transform: translate(-50%,-50%) rotate(-2deg);
+  background: #ffb703; color: #3a2a00; font-weight: 700; font-size: 2.3cqw;
+  padding: .5cqw 1.6cqw; border-radius: 999px; border: 2px solid #fff;
+  box-shadow: 0 6px 18px rgba(0,0,0,.3); white-space: nowrap;
+}
+#banner {
+  position: absolute; left: 50%; bottom: 19%; transform: translateX(-50%);
+  background: rgba(255,255,255,.95); border: 2px solid #2a9d8f; color: #17301f;
+  font-weight: 700; font-size: 1.95cqw; padding: .5cqw 2cqw; border-radius: 999px;
+  white-space: nowrap;
+}
+#warning {
+  position: absolute; left: 1.6%; bottom: 19%; background: #b30f22; color: #fff;
+  font-weight: 700; font-size: 1.75cqw; padding: .55cqw 1.4cqw; border-radius: 1cqw;
+}
+#sefTag {
+  position: absolute; transform: translate(-50%,-140%); background: #b30f22; color: #fff;
+  font-family: Nunito, sans-serif; font-weight: 800; font-size: 1.65cqw;
+  padding: .3cqw 1cqw; border-radius: 999px; white-space: nowrap;
+}
+#decisionCard { right: 1.6%; bottom: 17.5%; width: 20.5%; pointer-events: auto; }
+#decisionCard button {
+  display: block; width: 100%; margin-top: .7cqw; text-align: left; cursor: pointer;
+  font-family: Fredoka, sans-serif; font-weight: 700; font-size: 1.8cqw;
+  background: #386641; color: #fff; border: 2px solid #d9c7a7; border-radius: 1cqw;
+  padding: .7cqw 1cqw;
+}
+#decisionCard button span { font-family: Nunito, sans-serif; font-size: 1.55cqw; font-weight: 700; color: #e9d8a6; }
+#decisionCard button:hover { background: #2a9d8f; }
+#radio {
+  position: absolute; left: 50%; bottom: 26%; transform: translateX(-50%);
+  background: rgba(23,48,31,.9); color: #fff; border: 2px solid #d9c7a7;
+  border-radius: 1cqw; padding: .6cqw 1.6cqw; font-family: Nunito, sans-serif;
+  font-size: 1.8cqw; white-space: nowrap;
+}
+#radio b { color: #ffd166; font-family: Fredoka, sans-serif; }
+#tutorial {
+  position: absolute; left: 50%; bottom: 15.5%; transform: translateX(-50%);
+  font-family: Nunito, sans-serif; font-weight: 800; font-size: 1.7cqw; color: #17301f;
+  background: rgba(250,243,220,.88); padding: .35cqw 1.4cqw; border-radius: 999px;
+  white-space: nowrap;
+}
+#dashboard {
+  position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 2cqw;
+  align-items: flex-end; padding: 1cqw 1.8cqw 1.2cqw; color: #fff;
+  background: linear-gradient(180deg, rgba(95,70,50,.97), rgba(61,43,31,.99));
+  border-top: 3px solid #d9c7a7;
+}
+.gauge label { display: block; font-size: 1.35cqw; letter-spacing: .3cqw; color: #e9d8a6; font-weight: 700; }
+.gauge strong { font-size: 4.4cqw; line-height: 1; font-weight: 700; }
+.gauge small { font-size: 1.6cqw; }
+.gauge.right { text-align: right; }
+#integrityBox { flex: 1; }
+#integrityHead {
+  display: flex; justify-content: space-between; font-size: 1.35cqw;
+  letter-spacing: .28cqw; color: #e9d8a6; font-weight: 700;
+}
+#integrityState { color: #80ed99; }
+#integrityBar { height: 1.35cqw; background: rgba(255,255,255,.22); border-radius: 999px; overflow: hidden; margin: .5cqw 0 .35cqw; }
+#integrityFill { height: 100%; width: 92%; background: linear-gradient(90deg,#2a9d8f,#80ed99); transition: width .25s; }
+#dashNote { font-family: Nunito, sans-serif; font-size: 1.65cqw; font-weight: 700; }
+
+#screen {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: linear-gradient(180deg, rgba(23,48,31,.08), rgba(23,48,31,.38));
+}
+#screenCard {
+  width: 76%; max-height: 92%; overflow: auto; background: rgba(250,243,220,.97);
+  border: 3px solid #b08968; border-radius: 2cqw; padding: 2cqw 2.6cqw; color: #3d2b1f;
+  box-shadow: 0 16px 44px rgba(0,0,0,.35);
+}
+#logoRow { display: flex; align-items: center; gap: 1.6cqw; }
+#logoMark { width: 9cqw; }
+#screenCard h1 {
+  margin: 0; font-family: Cinzel, serif; font-weight: 900; font-size: 5.2cqw;
+  letter-spacing: .25cqw; color: #17301f; line-height: 1;
+}
+#subtitle { margin: .3cqw 0 0; font-weight: 700; letter-spacing: .55cqw; font-size: 1.6cqw; color: #386641; }
+#screenIntro { font-family: Nunito, sans-serif; font-size: 1.95cqw; font-weight: 700; line-height: 1.45; }
+#screenBody { font-family: Nunito, sans-serif; font-size: 1.85cqw; font-weight: 700; line-height: 1.5; }
+#screenBody .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1cqw; font-size: 1.55cqw; }
+#screenBody .card button {
+  font-family: Fredoka, sans-serif; font-weight: 700; font-size: 1.55cqw; cursor: pointer;
+  background: #386641; color: #fff; border: 2px solid #17301f; border-radius: 999px;
+  padding: .35cqw 1.4cqw; margin-top: .5cqw;
+}
+#screenBody .card {
+  background: #fff8e7; border: 2px solid #d9c7a7; border-radius: 1.2cqw; padding: 1cqw;
+}
+#screenBody .card.locked { opacity: .55; }
+#screenBody .card b { font-family: Fredoka, sans-serif; }
+#screenBody table { width: 100%; border-collapse: collapse; }
+#screenBody td { padding: .35cqw .6cqw; border-bottom: 1px solid #e5d5b5; }
+#screenBody .total { font-family: Fredoka, sans-serif; font-size: 2.6cqw; color: #386641; }
+#screenNav { display: flex; gap: 1cqw; flex-wrap: wrap; margin-top: 1.6cqw; }
+#screenNav button {
+  font-family: Fredoka, sans-serif; font-weight: 700; font-size: 2cqw; cursor: pointer;
+  background: #386641; color: #fff; border: 2px solid #17301f; border-radius: 999px;
+  padding: .8cqw 2.2cqw;
+}
+#screenNav button.alt { background: #fff8e7; color: #17301f; }
+#screenNav button:hover { background: #2a9d8f; color: #fff; }
+#featToast {
+  position: absolute; top: 9%; left: 50%; transform: translateX(-50%);
+  background: #17301f; color: #ffd166; border: 2px solid #ffb703; border-radius: 999px;
+  padding: .7cqw 2.2cqw; font-size: 2cqw; font-weight: 700; z-index: 5; white-space: nowrap;
+}

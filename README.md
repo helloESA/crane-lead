@@ -1,0 +1,23 @@
+# CRANE LEAD — 9 migration legs, 3 pedal gliders, 27 named cranes, 24 feats: hold the V through every formation gate before dark
+
+A flight formation simulator. You pilot a pedal glider at the point of a
+V of 27 named cranes. Thread every Formation Gate with the whole flock
+inside, keep the slipstream ribbons taut with smooth turns, watch Old
+Sef's timer, and land the flock at the roost runway before dark.
+
+- 9 migration legs with rising shear, fog, a ridge hawk and storm edge
+- 3 pedal gliders with different turn, pedal and ribbon-grip feel
+- 27 named cranes, a flock gallery, and a 24-feat achievement list
+- Hybrid HUD: gate target box and velocity vector, heading tape,
+  giant speed/altitude, squadron formation panel with a 10-second
+  forecast, decision cards, and a wooden instrument dashboard
+- Points with juice: clean gates x multiplier, holding ticks, ribbon
+  saves, Old Sef brought home, landing grades — every point rings the
+  rig bell and pops on screen
+
+Controls: A/D bank gently, W/S pedals, Up/Down pitch, C chase/cockpit
+camera, 1/2 decision card, mouse drag steers.
+
+Static files under `game/`, custom WebGL, no network requests, fonts
+embedded locally (Cinzel, Fredoka, Nunito — SIL Open Font License).
+Serve `game/` with any static server and open `index.html`.

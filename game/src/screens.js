@@ -1,0 +1,132 @@
+// Title, migration map, flock gallery, feat list and leg debrief.
+// The formation-V logo lives on these screens, where it is relevant.
+
+import { LEGS, RIGS } from './data-legs.js';
+import { flockSlots, FEATS } from './data-flock.js';
+
+const $ = id => document.getElementById(id);
+
+function nav(buttons) {
+  const el = $('screenNav');
+  el.innerHTML = '';
+  for (const [label, fn, alt] of buttons) {
+    const b = document.createElement('button');
+    b.textContent = label;
+    if (alt) b.className = 'alt';
+    b.onclick = fn;
+    el.appendChild(b);
+  }
+}
+
+export function showTitle(game, actions) {
+  $('screen').hidden = false;
+  $('hud').hidden = true;
+  $('screenIntro').hidden = false;
+  const done = Object.keys(game.grades).length;
+  $('screenBody').innerHTML =
+    `<p>9 migration legs · 3 pedal gliders · 27 named cranes · 24 feats.
+     ${done ? `Legs roosted: <b>${done}/9</b> · feats earned: <b>${game.feats.size}/24</b>.` : 'Old Sef is waiting on the reed roost.'}</p>
+     <p>Controls: <b>A/D</b> bank gently · <b>W/S</b> pedals · <b>↑/↓</b> pitch ·
+     <b>C</b> chase/cockpit · <b>1/2</b> decision card · mouse drag steers.</p>`;
+  nav([
+    [`▶ Fly Leg ${game.legIndex + 1} · ${LEGS[game.legIndex].name}`, () => actions.fly(game.legIndex)],
+    ['Migration Map', () => showMap(game, actions), true],
+    ['Flock Gallery', () => showGallery(game, actions), true],
+    ['Feats', () => showFeats(game, actions), true],
+  ]);
+}
+
+export function showMap(game, actions) {
+  $('screen').hidden = false;
+  $('hud').hidden = true;
+  $('screenIntro').hidden = true;
+  const cards = LEGS.map((leg, i) => {
+    const locked = i > game.unlocked;
+    const grade = game.grades[i];
+    return `<div class="card ${locked ? 'locked' : ''}">
+      <b>Leg ${leg.n} · ${leg.name}</b> ${grade ? `· grade ${grade}` : locked ? '· 🔒' : ''}<br>
+      ${leg.from} → ${leg.to}<br>${leg.gates} gates · ${leg.obstacle}
+      ${locked ? '' : `<br><button data-leg="${i}">Fly this leg</button>`}
+    </div>`;
+  }).join('');
+  const rigs = RIGS.map((rig, i) =>
+    `<div class="card"><b>${rig.name}</b>${i === game.rigIndex ? ' · rigged' : ''}<br>
+     ${rig.wing}. ${rig.note}<br><button data-rig="${i}">Rig this glider</button></div>`).join('');
+  $('screenBody').innerHTML =
+    `<p><b>Migration map</b> — gates narrow, shear rises, Old Sef tires faster every leg.</p>
+     <div class="grid">${cards}</div><p><b>Pedal gliders</b></p><div class="grid">${rigs}</div>`;
+  $('screenBody').querySelectorAll('[data-leg]').forEach(b =>
+    b.onclick = () => actions.fly(Number(b.dataset.leg)));
+  $('screenBody').querySelectorAll('[data-rig]').forEach(b =>
+    b.onclick = () => { game.rigIndex = Number(b.dataset.rig); actions.rigChanged(); showMap(game, actions); });
+  nav([['← Title', () => showTitle(game, actions), true]]);
+}
+
+export function showGallery(game, actions) {
+  $('screen').hidden = false;
+  $('hud').hidden = true;
+  $('screenIntro').hidden = true;
+  const cards = flockSlots().map(c =>
+    `<div class="card"><b>${c.name}</b><br>${c.trait}<br>
+     ${c.name === 'Old Sef' ? 'right arm, rank 4 — watch his timer' : `${c.side < 0 ? 'left' : 'right'} arm, rank ${c.rank}`}</div>`).join('');
+  $('screenBody').innerHTML =
+    `<p><b>Flock gallery · 27 named cranes.</b> Every bird has a slot in the V and a temper of its own.</p>
+     <div class="grid">${cards}</div>`;
+  nav([['← Title', () => showTitle(game, actions), true]]);
+}
+
+export function showFeats(game, actions) {
+  $('screen').hidden = false;
+  $('hud').hidden = true;
+  $('screenIntro').hidden = true;
+  const cards = FEATS.map(feat => {
+    const earned = game.feats.has(feat.id);
+    return `<div class="card ${earned ? '' : 'locked'}"><b>${earned ? '🔔' : '○'} ${feat.name}</b><br>${feat.how}</div>`;
+  }).join('');
+  $('screenBody').innerHTML =
+    `<p><b>Achievement list · ${game.feats.size}/24 feats.</b> Each one rings the rig bell when it lands.</p>
+     <div class="grid">${cards}</div>`;
+  nav([['← Title', () => showTitle(game, actions), true]]);
+}
+
+export function showDebrief(game, flight, actions) {
+  $('screen').hidden = false;
+  $('hud').hidden = true;
+  $('screenIntro').hidden = true;
+  const f = flight, b = f.breakdown;
+  const clean = f.course.gates.filter(g => g.clean).length;
+  const rows = [
+    ['Formation Gates clean', `${clean}/${f.course.gates.length}`, b.gates],
+    ['Holding the V (ticks)', 'integrity above 70%', b.holding],
+    ['Ribbon saves', '+50 each', b.saves],
+    ['Old Sef brought home', f.sefLoose ? 'still loose' : '+150', b.sef],
+    [`Landing grade ${f.landed.grade}`, 'roost runway', b.landing],
+  ].map(([what, note, pts]) => `<tr><td><b>${what}</b></td><td>${note}</td><td><b>${pts}</b></td></tr>`).join('');
+  $('screenBody').innerHTML =
+    `<p><b>Leg ${f.leg.n} · ${f.leg.name} — roosted, grade ${f.landed.grade}.</b>
+     The flock settles one by one into the reeds${f.sefLoose ? ', Old Sef still circling out in the dusk' : ', Old Sef last and proud'}.</p>
+     <table>${rows}</table>
+     <p class="total">TOTAL ${f.score.toLocaleString('en-US')} points</p>`;
+  const next = f.leg.n < 9;
+  nav([
+    ...(next ? [[`▶ Fly Leg ${f.leg.n + 1} · ${LEGS[f.leg.n].name}`, () => actions.fly(f.leg.n)]] : []),
+    ['Migration Map', () => showMap(game, actions), true],
+    ['Title', () => showTitle(game, actions), true],
+  ]);
+}
+
+export function showFailure(game, flight, actions) {
+  $('screen').hidden = false;
+  $('hud').hidden = true;
+  $('screenIntro').hidden = true;
+  $('screenBody').innerHTML =
+    `<p><b>Leg ${flight.leg.n} · ${flight.leg.name} — the flock roosts rough tonight.</b></p>
+     <p>${flight.failed}</p>
+     <p>Score banked before the trouble: <b>${flight.score.toLocaleString('en-US')}</b>.
+     Gentle banks, early pedals, and never yank Old Sef's ribbon.</p>`;
+  nav([
+    ['↻ Fly this leg again', () => actions.fly(flight.leg.n - 1)],
+    ['Migration Map', () => showMap(game, actions), true],
+    ['Title', () => showTitle(game, actions), true],
+  ]);
+}
