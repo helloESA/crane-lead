@@ -201,6 +201,7 @@ function stageShot(name) {
   }
   if (name === 'cockpit') {
     game.view = 'cockpit';
+    document.getElementById('cockpitFrame').hidden = false;
     showBanner('COCKPIT · GATE 4 AHEAD', 60);
   }
   if (name === 'debrief') {
@@ -240,6 +241,7 @@ function frame(now) {
   for (const code of presses) {
     if (code === 'KeyC' && game.mode === 'fly')
       game.view = game.view === 'chase' ? 'cockpit' : 'chase';
+    document.getElementById('cockpitFrame').hidden = game.view !== 'cockpit';
     if (code === 'KeyF' && game.mode === 'fly') {
       flight.flap = (flight.flap + 1) % 3;
       showBanner(`FLAP ${flight.flap}${flight.flap === 2 ? ' · SLOW AND STEADY' : ''}`, 1.4);

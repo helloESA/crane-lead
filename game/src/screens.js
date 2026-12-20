@@ -74,7 +74,7 @@ export function showMap(game, actions) {
     return `<button class="mapNode ${i === game.mapSel ? 'sel' : ''} ${locked ? 'locked' : ''}"
       style="left:${leg.map[0]}%;top:${leg.map[1]}%" data-node="${i}"
       aria-label="Leg ${leg.n} ${leg.name}">
-      <span class="mapIcon">${locked ? '🔒' : leg.icon}</span>
+      <span class="mapIcon">${locked ? '✕' : leg.icon}</span>
       <span class="mapNum">${leg.n}</span>
       ${grade ? `<span class="mapGrade">${grade}</span>` : ''}
     </button>
@@ -99,7 +99,7 @@ export function showMap(game, actions) {
        <div id="legSwatch" style="background:linear-gradient(180deg,${sel.palette.zenith},${sel.palette.horizon} 58%,${sel.palette.ground[1]})">
          <span>${sel.icon}</span></div>
        <div id="legPreviewText">
-         <b>Leg ${sel.n} · ${sel.name}</b>${selGrade ? ` · grade ${selGrade}` : ''}${selLocked ? ' · 🔒 roost the previous leg first' : ''}<br>
+         <b>Leg ${sel.n} · ${sel.name}</b>${selGrade ? ` · grade ${selGrade}` : ''}${selLocked ? ' · locked — roost the previous leg first' : ''}<br>
          ${sel.blurb}<br>
          <span class="legMeta">${sel.from} → ${sel.to} · ${sel.gates} gates · ${sel.obstacle}</span>
        </div>
@@ -119,11 +119,11 @@ export function showMap(game, actions) {
 
 export function showGallery(game, actions) {
   $('screen').hidden = false;
-  $('logoRow').style.display = '';
+  $('logoRow').style.display = 'none';
   $('hud').hidden = true;
   $('screenIntro').hidden = true;
   const cards = flockSlots().map(c =>
-    `<div class="card"><b>${c.name}</b><br>${c.trait}<br>
+    `<div class="card"><b>${c.name === 'Old Sef' ? '●' : '○'} ${c.name}</b><br>${c.trait}<br>
      ${c.name === 'Old Sef' ? 'right arm, rank 4 — watch his timer' : `${c.side < 0 ? 'left' : 'right'} arm, rank ${c.rank}`}</div>`).join('');
   $('screenBody').innerHTML =
     `<p><b>Flock gallery · 27 named cranes.</b> Every bird has a slot in the V and a temper of its own.</p>
@@ -133,12 +133,12 @@ export function showGallery(game, actions) {
 
 export function showFeats(game, actions) {
   $('screen').hidden = false;
-  $('logoRow').style.display = '';
+  $('logoRow').style.display = 'none';
   $('hud').hidden = true;
   $('screenIntro').hidden = true;
   const cards = FEATS.map(feat => {
     const earned = game.feats.has(feat.id);
-    return `<div class="card ${earned ? '' : 'locked'}"><b>${earned ? '🔔' : '○'} ${feat.name}</b><br>${feat.how}</div>`;
+    return `<div class="card ${earned ? '' : 'locked'}"><b>${earned ? '♪' : '○'} ${feat.name}</b><br>${feat.how}</div>`;
   }).join('');
   $('screenBody').innerHTML =
     `<p><b>Achievement list · ${game.feats.size}/24 feats.</b> Each one rings the rig bell when it lands.</p>
@@ -169,7 +169,7 @@ export function showDebrief(game, flight, actions) {
   nav([
     ...(next ? [[`▶ Fly Leg ${f.leg.n + 1} · ${LEGS[f.leg.n].name}`, () => actions.fly(f.leg.n)]] : []),
     ['Migration Map', () => showMap(game, actions), true],
-    ['Title', () => showTitle(game, actions), true],
+    ['← Title', () => showTitle(game, actions), true],
   ]);
 }
 
@@ -186,6 +186,6 @@ export function showFailure(game, flight, actions) {
   nav([
     ['↻ Fly this leg again', () => actions.fly(flight.leg.n - 1)],
     ['Migration Map', () => showMap(game, actions), true],
-    ['Title', () => showTitle(game, actions), true],
+    ['← Title', () => showTitle(game, actions), true],
   ]);
 }

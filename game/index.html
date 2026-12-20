@@ -14,6 +14,7 @@
   <!-- Flight HUD: hybrid Ace Combat target box, Pilotwings tapes,
        squadron formation panel, diegetic wood/cloth/brass materials. -->
   <section id="hud" hidden>
+    <div id="cockpitFrame" hidden></div>
     <div id="headingTape" aria-label="Heading tape">
       <div id="headingStrip"></div>
       <div id="headingMarker"></div>
@@ -52,9 +53,9 @@
     <div id="radio" hidden><b id="radioWho">Old Sef</b> <span id="radioText"></span></div>
     <div id="guideStrip" aria-label="Control guide" hidden>
       <span><i class="keycap">W</i><i class="keycap">S</i> Pedal</span>
-      <span><i class="keycap">A</i><i class="keycap">D</i> Bank</span>
-      <span><i class="keycap">↑</i><i class="keycap">↓</i> Pitch</span>
-      <span><i class="keycap">F</i> Flap</span>
+      <span><i class="keycap">A</i><i class="keycap">D</i> Bank gently</span>
+      <span><i class="keycap">↑</i><i class="keycap">↓</i> Pitch / drag</span>
+      <span><i class="keycap">F</i> Flap 0/1/2</span>
       <span><i class="keycap">C</i> Camera</span>
       <span><i class="keycap">1</i><i class="keycap">2</i> Decide</span>
       <span><i class="keycap">H</i> Guide</span>
@@ -106,7 +107,8 @@
       <nav id="screenNav"></nav>
     </div>
   </section>
-  <div id="featToast" hidden>🔔 FEAT · <b id="featName"></b></div>
+  <div id="featToast" hidden>♪ FEAT · <b id="featName"></b></div>
+  <p id="rotateHint">CRANE LEAD is a desktop flight game — rotate your phone or widen the window, keyboard + mouse fly the V.</p>
   <p id="status" role="status" aria-live="polite"></p>
 </main>
 <script type="module" src="./src/main.js"></script>
