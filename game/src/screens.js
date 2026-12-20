@@ -6,6 +6,20 @@ import { flockSlots, FEATS } from './data-flock.js';
 
 const $ = id => document.getElementById(id);
 
+// One control list for the title guide, the in-flight strip and the
+// leg-1 tutorial callout, so the keys never disagree between screens.
+export const CONTROL_GUIDE = [
+  ['W', 'S', 'Pedal'], ['A', 'D', 'Bank gently'],
+  ['↑', '↓', 'Pitch / drag'], ['F', '', 'Flap 0/1/2'],
+  ['C', '', 'Camera'], ['1', '2', 'Decide'],
+  ['H', '', 'Guide'], ['M', '', 'Map'],
+];
+export function guideGridHtml() {
+  const cells = CONTROL_GUIDE.map(([a, b, what]) =>
+    `<span><i class="keycap">${a}</i>${b ? `<i class="keycap">${b}</i>` : ''} ${what}</span>`).join('');
+  return `<div id="guideGrid" aria-label="Control guide">${cells}</div>`;
+}
+
 function nav(buttons) {
   const el = $('screenNav');
   el.innerHTML = '';
@@ -25,9 +39,7 @@ export function showTitle(game, actions) {
   const done = Object.keys(game.grades).length;
   $('screenBody').innerHTML =
     `<p>9 migration legs · 3 pedal gliders · 27 named cranes · 24 feats.
-     ${done ? `Legs roosted: <b>${done}/9</b> · feats earned: <b>${game.feats.size}/24</b>.` : 'Old Sef is waiting on the reed roost.'}</p>
-     <p>Controls: <b>A/D</b> bank gently · <b>W/S</b> pedals · <b>↑/↓</b> pitch ·
-     <b>F</b> flap · <b>C</b> chase/cockpit · <b>1/2</b> decision · mouse drag steers.</p>`;
+     ${done ? `Legs roosted: <b>${done}/9</b> · feats earned: <b>${game.feats.size}/24</b>.` : 'Old Sef is waiting on the reed roost.'}</p>` + guideGridHtml();
   nav([
     [`▶ Fly Leg ${game.legIndex + 1} · ${LEGS[game.legIndex].name}`, () => actions.fly(game.legIndex)],
     ['Migration Map', () => showMap(game, actions), true],
@@ -59,7 +71,9 @@ export function showMap(game, actions) {
     b.onclick = () => actions.fly(Number(b.dataset.leg)));
   $('screenBody').querySelectorAll('[data-rig]').forEach(b =>
     b.onclick = () => { game.rigIndex = Number(b.dataset.rig); actions.rigChanged(); showMap(game, actions); });
-  nav([['← Title', () => showTitle(game, actions), true]]);
+  nav(game.paused
+    ? [['← Back to flight', () => actions.resume(), true]]
+    : [['← Title', () => showTitle(game, actions), true]]);
 }
 
 export function showGallery(game, actions) {

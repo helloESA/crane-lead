@@ -17,13 +17,14 @@ const TRAITS = [
 ];
 
 // V-formation slots: leader (the glider) at the point, cranes trailing in
-// two arms. Returns local offsets; the flight model adds lag and drift.
+// two arms, sized so the whole V fits inside the chase camera frame.
+// Returns local offsets; the flight model adds lag and drift.
 export function flockSlots() {
   return NAMES.map((name, i) => {
-    if (i === 0) return { name, trait: TRAITS[i], side: 1, rank: 4, dx: 27.8, dy: 0.8, dz: 13.6 };
+    if (i === 0) return { name, trait: TRAITS[i], side: 1, rank: 4, dx: 19.4, dy: 0.8, dz: 8.8 };
     const side = i % 2 === 0 ? 1 : -1;
     const rank = Math.ceil(i / 2);
-    return { name, trait: TRAITS[i], side, rank, dx: side * (11 + rank * 4.2), dy: 2 - rank * 0.3, dz: rank * 3.4 };
+    return { name, trait: TRAITS[i], side, rank, dx: side * (9 + rank * 2.6), dy: 2 - rank * 0.3, dz: rank * 2.2 };
   });
 }
 

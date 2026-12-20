@@ -7,7 +7,7 @@ import { newFlight, stepFlight, takeDecision } from './flight-model.js';
 import { createRenderer } from './gl-renderer.js';
 import { createInput } from './input.js';
 import { updateHud, buildVDiagram, showBanner, showPointPopup, showRadio, showFeat } from './hud.js';
-import { showTitle, showMap, showDebrief, showFailure } from './screens.js';
+import { showTitle, showMap, showDebrief, showFailure, showGallery, showFeats } from './screens.js';
 import * as sfx from './audio-juice.js';
 
 const stage = document.getElementById('stage');
@@ -17,6 +17,7 @@ const input = createInput(stage);
 const game = {
   legIndex: 0, rigIndex: 0, unlocked: 0, grades: {}, feats: new Set(),
   rigsFlown: new Set(), decisionsTaken: new Set(), view: 'chase', mode: 'title',
+  guide: false, guideAuto: false, paused: false,
 };
 try {
   const saved = JSON.parse(localStorage.getItem('crane-lead') || 'null');
@@ -50,6 +51,11 @@ function earnFeat(index) {
 function startLeg(index) {
   game.legIndex = index;
   game.mode = 'fly';
+  game.paused = false;
+  // Guide strip shows for the first seconds of Leg 1, then fades;
+  // H brings it back on any leg.
+  game.guide = index === 0;
+  game.guideAuto = index === 0;
   game.rigsFlown.add(game.rigIndex);
   if (game.rigsFlown.size >= 3) earnFeat(20);
   flight = newFlight(LEGS[index], RIGS[game.rigIndex]);
@@ -57,13 +63,23 @@ function startLeg(index) {
   document.getElementById('hud').hidden = false;
   buildVDiagram(flight);
   showBanner(`LEG ${flight.leg.n} · ${flight.leg.name.toUpperCase()} — HOLD THE V`, 3.2);
-  showRadio('Roost keeper', `${flight.leg.from} to ${flight.leg.to}. ${flight.leg.obstacle}.`, 4);
+  if (index === 0) {
+    // Tutorial callout names exactly the guide-strip keys.
+    showRadio('Roost keeper', 'W/S pedal · A/D bank gently · ↑/↓ pitch · F flap · C camera.', 6);
+  } else {
+    showRadio('Roost keeper', `${flight.leg.from} to ${flight.leg.to}. ${flight.leg.obstacle}.`, 4);
+  }
   sfx.craneCall();
 }
 
 const actions = {
   fly: startLeg,
   rigChanged: () => { flight = newFlight(LEGS[game.legIndex], RIGS[game.rigIndex]); },
+  resume: () => {
+    game.paused = false;
+    document.getElementById('screen').hidden = true;
+    document.getElementById('hud').hidden = false;
+  },
 };
 
 document.getElementById('decisionThermal').onclick = () => decide(1);
@@ -168,6 +184,7 @@ function stageShot(name) {
   flight.windKt = 14; flight.windFrom = 135;
   flight.breakdown = { gates: 2400, holding: 860, saves: 100, sef: 150, landing: 200 };
   game.mode = 'fly';
+  game.guide = false; game.guideAuto = false;
   document.getElementById('screen').hidden = true;
   document.getElementById('hud').hidden = false;
   buildVDiagram(flight);
@@ -176,7 +193,7 @@ function stageShot(name) {
     showBanner('FORMATION HOLDING ×8', 60);
     showPointPopup('+800 CLEAN GATE ×8', null, 60);
     const popup = document.getElementById('pointPopup');
-    popup.style.left = '50%'; popup.style.top = '30%';
+    popup.style.left = '50%'; popup.style.top = '22%';
   }
   if (name === 'cockpit') {
     game.view = 'cockpit';
@@ -194,6 +211,12 @@ function stageShot(name) {
     game.mode = 'title';
     showMap(game, actions);
   }
+  if (name === 'guide') {
+    game.guide = true; game.guideAuto = false;
+    flight.decisionOpen = false;
+  }
+  if (name === 'gallery') { game.mode = 'title'; showGallery(game, actions); }
+  if (name === 'feats') { game.mode = 'title'; showFeats(game, actions); }
 }
 
 const shot = new URLSearchParams(location.search).get('shot');
@@ -215,13 +238,27 @@ function frame(now) {
     }
     if (code === 'Digit1') decide(1);
     if (code === 'Digit2') decide(2);
-    if (code === 'Escape' && game.mode === 'fly') { game.mode = 'title'; showTitle(game, actions); }
+    if (code === 'KeyH' && game.mode === 'fly' && !game.paused) {
+      const strip = document.getElementById('guideStrip');
+      game.guide = strip.hidden;
+      game.guideAuto = false;
+    }
+    if (code === 'KeyM' && game.mode === 'fly' && !game.paused) {
+      game.paused = true;
+      showMap(game, actions);
+    }
+    if (code === 'Escape' && game.mode === 'fly' && game.paused) actions.resume();
+    else if (code === 'Escape' && game.mode === 'fly') { game.mode = 'title'; showTitle(game, actions); }
   }
-  if (game.mode === 'fly') {
+  if (game.mode === 'fly' && game.paused) {
+    renderer.render(flight, game.view, now / 1000);
+  } else if (game.mode === 'fly') {
     stepFlight(flight, input.poll(), dt);
     handleEvents();
     renderer.render(flight, game.view, now / 1000);
     updateHud(flight, renderer);
+    document.getElementById('guideStrip').hidden =
+      !(game.guide && (!game.guideAuto || flight.time < 14));
   } else {
     // Living opening: the flock circles the delta behind the screens.
     flight.yaw += dt * 0.12;

@@ -531,8 +531,8 @@ export function createRenderer(canvas) {
       eye = [f.pos.x + Math.sin(a) * 64, f.pos.y + 15, f.pos.z + Math.cos(a) * 64];
       at = [f.pos.x, f.pos.y + 2, f.pos.z - 30];
     } else {
-      eye = [f.pos.x - fwd[0] * 54, f.pos.y + 17 - fwd[1] * 18, f.pos.z - fwd[2] * 54];
-      at = [f.pos.x + fwd[0] * 90, f.pos.y + fwd[1] * 90 + 3, f.pos.z + fwd[2] * 90];
+      eye = [f.pos.x - fwd[0] * 68, f.pos.y + 20 - fwd[1] * 22, f.pos.z - fwd[2] * 68];
+      at = [f.pos.x + fwd[0] * 42, f.pos.y + fwd[1] * 42 + 1, f.pos.z + fwd[2] * 42];
     }
     const mvp = mat4Mul(perspective(1.08, w / h, 0.5, 4200), lookAt(eye, at, [0, 1, 0]));
     lastMVP = mvp;

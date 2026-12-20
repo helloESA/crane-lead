@@ -71,7 +71,7 @@ body { display: grid; place-items: center; font-family: Fredoka, system-ui, sans
   padding: 0 1cqw; border-radius: .5cqw; line-height: 1.25; z-index: 2;
 }
 #gateStrip {
-  position: absolute; top: 10.1%; left: 50%; transform: translateX(-50%);
+  position: absolute; top: 11.7%; left: 50%; transform: translateX(-50%);
   display: flex; align-items: center; gap: .55cqw;
   background: rgba(250,243,220,.92); border: 2px solid #b08968; border-radius: 999px;
   padding: .4cqw 1.2cqw; font-family: Nunito, sans-serif; font-weight: 800;
@@ -94,7 +94,7 @@ body { display: grid; place-items: center; font-family: Fredoka, system-ui, sans
 }
 #forecast { margin-top: .3cqw; font-size: 1.34cqw; white-space: nowrap; }
 #gateLabel {
-  position: absolute; transform: translate(-50%,-130%);
+  position: absolute; transform: translate(-50%,-100%);
   background: #ffb703; color: #3a2a00; font-weight: 700; font-size: 1.7cqw;
   padding: .35cqw 1.3cqw; border-radius: 999px; white-space: nowrap;
 }
@@ -121,21 +121,23 @@ body { display: grid; place-items: center; font-family: Fredoka, system-ui, sans
   box-shadow: 0 6px 18px rgba(0,0,0,.3); white-space: nowrap;
 }
 #banner {
-  position: absolute; left: 50%; bottom: 27.5%; transform: translateX(-50%);
+  position: absolute; left: 50%; bottom: 28.6%; transform: translateX(-50%);
+  max-width: 52%; overflow: hidden; text-overflow: ellipsis; z-index: 3;
   background: rgba(255,255,255,.95); border: 2px solid #2a9d8f; color: #17301f;
   font-weight: 700; font-size: 1.95cqw; padding: .5cqw 2cqw; border-radius: 999px;
   white-space: nowrap;
 }
 #warning {
-  position: absolute; left: 1.6%; bottom: 27.5%; background: #b30f22; color: #fff;
+  position: absolute; left: 1.6%; bottom: 28.6%; background: #b30f22; color: #fff;
+  max-width: 31%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; z-index: 3;
   font-weight: 700; font-size: 1.75cqw; padding: .55cqw 1.4cqw; border-radius: 1cqw;
 }
 #sefTag {
-  position: absolute; transform: translate(-50%,-140%); background: #b30f22; color: #fff;
+  position: absolute; transform: translate(-50%,55%); background: #b30f22; color: #fff; z-index: 3;
   font-family: Nunito, sans-serif; font-weight: 800; font-size: 1.65cqw;
   padding: .3cqw 1cqw; border-radius: 999px; white-space: nowrap;
 }
-#decisionCard { right: 1.4%; bottom: 25.4%; width: 20.6%; pointer-events: auto; padding: .9cqw 1.1cqw; }
+#decisionCard { right: 1.4%; bottom: 27.2%; width: 20.6%; pointer-events: auto; padding: .9cqw 1.1cqw; }
 #decisionCard button {
   display: block; width: 100%; margin-top: .7cqw; text-align: left; cursor: pointer;
   font-family: Fredoka, sans-serif; font-weight: 700; font-size: 1.8cqw;
@@ -145,18 +147,37 @@ body { display: grid; place-items: center; font-family: Fredoka, system-ui, sans
 #decisionCard button span { font-family: Nunito, sans-serif; font-size: 1.55cqw; font-weight: 700; color: #e9d8a6; }
 #decisionCard button:hover { background: #2a9d8f; }
 #radio {
-  position: absolute; left: 50%; bottom: 33%; transform: translateX(-50%);
+  position: absolute; left: 50%; bottom: 34.6%; transform: translateX(-50%); max-width: 62%; overflow: hidden; text-overflow: ellipsis; z-index: 3;
   background: rgba(23,48,31,.9); color: #fff; border: 2px solid #d9c7a7;
   border-radius: 1cqw; padding: .6cqw 1.6cqw; font-family: Nunito, sans-serif;
   font-size: 1.8cqw; white-space: nowrap;
 }
 #radio b { color: #ffd166; font-family: Fredoka, sans-serif; }
-#tutorial {
-  position: absolute; left: 50%; bottom: 24.5%; transform: translateX(-50%);
-  font-family: Nunito, sans-serif; font-weight: 800; font-size: 1.7cqw; color: #17301f;
-  background: rgba(250,243,220,.88); padding: .35cqw 1.4cqw; border-radius: 999px;
-  white-space: nowrap;
+/* Control guide: brass-and-cream keycaps, title grid + in-flight strip. */
+.keycap {
+  display: inline-block; font-style: normal; font-family: Fredoka, sans-serif;
+  font-weight: 700; font-size: 1.5cqw; line-height: 1.3; color: #3d2b1f;
+  background: linear-gradient(180deg, #fff8e7, #e9d8a6);
+  border: 2px solid #b08968; border-bottom: .45cqw solid #8a6844;
+  border-radius: .65cqw; padding: 0 .72cqw; margin-right: .28cqw;
+  box-shadow: 0 2px 5px rgba(61,43,31,.3); vertical-align: middle;
 }
+#guideStrip {
+  position: absolute; left: 50%; bottom: 20.9%; transform: translateX(-50%);
+  display: flex; gap: 1.5cqw; align-items: center; z-index: 4;
+  font-family: Nunito, sans-serif; font-weight: 800; font-size: 1.5cqw;
+  color: #f4ead5; background: rgba(61,43,31,.9);
+  border: 2px solid #c9973f; border-radius: 999px;
+  padding: .65cqw 1.9cqw; white-space: nowrap;
+  box-shadow: 0 5px 16px rgba(0,0,0,.35);
+}
+#guideGrid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8cqw 1cqw;
+  background: #fff8e7; border: 2px solid #d9c7a7; border-radius: 1.2cqw;
+  padding: 1cqw 1.4cqw; margin-top: .8cqw;
+  font-size: 1.45cqw;
+}
+#guideGrid span { white-space: nowrap; }
 #dashboard {
   position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 1.6cqw;
   align-items: flex-end; padding: 1cqw 1.8cqw 1.2cqw; color: #fff;
@@ -164,7 +185,7 @@ body { display: grid; place-items: center; font-family: Fredoka, system-ui, sans
   border-top: 3px solid #d9c7a7;
 }
 .gauge label { display: block; font-size: 1.35cqw; letter-spacing: .3cqw; color: #e9d8a6; font-weight: 700; }
-.gauge strong { font-size: 4.4cqw; line-height: 1; font-weight: 700; }
+.gauge strong { font-size: 4cqw; line-height: 1; font-weight: 700; }
 .gauge small { font-size: 1.6cqw; }
 .gauge.right { text-align: right; }
 #integrityBox { flex: 1; }
@@ -182,7 +203,7 @@ body { display: grid; place-items: center; font-family: Fredoka, system-ui, sans
   background: linear-gradient(180deg, rgba(23,48,31,.08), rgba(23,48,31,.38));
 }
 #screenCard {
-  width: 76%; max-height: 92%; overflow: auto; background: rgba(250,243,220,.97);
+  width: 76%; max-height: 92%; overflow-y: auto; overflow-x: hidden; background: rgba(250,243,220,.97);
   border: 3px solid #b08968; border-radius: 2cqw; padding: 2cqw 2.6cqw; color: #3d2b1f;
   box-shadow: 0 16px 44px rgba(0,0,0,.35);
 }
@@ -209,7 +230,11 @@ body { display: grid; place-items: center; font-family: Fredoka, system-ui, sans
 #screenBody table { width: 100%; border-collapse: collapse; }
 #screenBody td { padding: .35cqw .6cqw; border-bottom: 1px solid #e5d5b5; }
 #screenBody .total { font-family: Fredoka, sans-serif; font-size: 2.6cqw; color: #386641; }
-#screenNav { display: flex; gap: 1cqw; flex-wrap: wrap; margin-top: 1.6cqw; }
+#screenNav {
+  display: flex; gap: 1cqw; flex-wrap: wrap; margin-top: 1.6cqw;
+  position: sticky; bottom: -2cqw; padding: 1cqw 0 .4cqw;
+  background: linear-gradient(180deg, rgba(250,243,220,0), rgba(250,243,220,.98) 38%);
+}
 #screenNav button {
   font-family: Fredoka, sans-serif; font-weight: 700; font-size: 2cqw; cursor: pointer;
   background: #386641; color: #fff; border: 2px solid #17301f; border-radius: 999px;
@@ -218,7 +243,7 @@ body { display: grid; place-items: center; font-family: Fredoka, system-ui, sans
 #screenNav button.alt { background: #fff8e7; color: #17301f; }
 #screenNav button:hover { background: #2a9d8f; color: #fff; }
 #featToast {
-  position: absolute; top: 9%; left: 50%; transform: translateX(-50%);
+  position: absolute; top: 18.6%; left: 50%; transform: translateX(-50%);
   background: #17301f; color: #ffd166; border: 2px solid #ffb703; border-radius: 999px;
   padding: .7cqw 2.2cqw; font-size: 2cqw; font-weight: 700; z-index: 5; white-space: nowrap;
 }
@@ -242,9 +267,9 @@ body { display: grid; place-items: center; font-family: Fredoka, system-ui, sans
 }
 #flapRow i.lit { background: #ffb703; color: #3a2a00; border-color: #fff; box-shadow: 0 0 1cqw rgba(255,183,3,.8); }
 #vsiRow { justify-content: flex-end; }
-#attitude { position: relative; width: 9.2cqw; text-align: center; flex: none; }
+#attitude { position: relative; width: 8.2cqw; text-align: center; flex: none; }
 #attitudeDisc {
-  position: relative; width: 8.6cqw; height: 8.6cqw; margin: 0 auto; border-radius: 50%;
+  position: relative; width: 7.4cqw; height: 7.4cqw; margin: 0 auto; border-radius: 50%;
   overflow: hidden; border: .45cqw solid #c9973f; background: #7fb069;
   box-shadow: inset 0 0 0 2px #3d2b1f, 0 3px 10px rgba(0,0,0,.4);
 }
@@ -260,8 +285,8 @@ body { display: grid; place-items: center; font-family: Fredoka, system-ui, sans
 #attitudeLadder i:nth-child(2) { top: 50%; width: 52%; }
 #attitudeLadder i:nth-child(3) { top: 68%; width: 34%; }
 #attitudeWings {
-  position: absolute; left: 50%; top: 1.9cqw; transform: translateX(-50%);
-  width: 7.6cqw; fill: none; stroke: #ffb703; stroke-width: 5; stroke-linecap: round;
+  position: absolute; left: 50%; top: 1.55cqw; transform: translateX(-50%);
+  width: 6.6cqw; fill: none; stroke: #ffb703; stroke-width: 5; stroke-linecap: round;
   filter: drop-shadow(0 1px 2px rgba(0,0,0,.55));
 }
 #bankTicks {

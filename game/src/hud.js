@@ -17,7 +17,12 @@ export function showBanner(text, seconds = 2.6) {
 export function showPointPopup(text, at, seconds = 1.9) {
   const el = $('pointPopup');
   el.textContent = text; el.hidden = false;
-  if (at) { el.style.left = at.x + 'px'; el.style.top = (at.y - 56) + 'px'; }
+  if (at) {
+    const stage = document.getElementById('stage');
+    const w = stage.clientWidth, h = stage.clientHeight;
+    el.style.left = Math.max(w * 0.30, Math.min(w * 0.70, at.x)) + 'px';
+    el.style.top = Math.max(h * 0.22, Math.min(h * 0.55, at.y - h * 0.19)) + 'px';
+  }
   clearTimeout(popupTimer);
   popupTimer = setTimeout(() => { el.hidden = true; }, seconds * 1000);
 }
@@ -64,7 +69,7 @@ export function buildVDiagram(flight) {
   flight.cranes.forEach(c => {
     const dot = document.createElement('i');
     dot.dataset.name = c.name;
-    dot.style.left = (50 + c.dx * 0.34) + '%';
+    dot.style.left = (50 + c.dx * 0.52) + '%';
     dot.style.top = (12 + c.rank * 5.4) + '%';
     if (c.name === 'Old Sef') dot.className = 'sef';
     box.appendChild(dot);
@@ -145,10 +150,10 @@ export function updateHud(flight, renderer) {
   const warn = $('warning');
   if (f.stall) { warn.textContent = '⚠ STALL · PEDAL HARDER (W)'; warn.hidden = false; }
   else if (f.looseL || f.looseR) {
-    warn.textContent = `⚠ RIBBON SNAPPED · ${f.looseL ? 'LEFT' : 'RIGHT'} WING LOOSE — FLY GENTLE`;
+    warn.textContent = `⚠ RIBBON SNAPPED · ${f.looseL ? 'LEFT' : 'RIGHT'} LOOSE`;
     warn.hidden = false;
   } else if (worst > 0.68) {
-    warn.textContent = `⚠ RIBBON TENSION · ${f.strainL > f.strainR ? 'LEFT' : 'RIGHT'} WING`;
+    warn.textContent = `⚠ RIBBON TENSION · ${f.strainL > f.strainR ? 'LEFT' : 'RIGHT'}`;
     warn.hidden = false;
   } else warn.hidden = true;
 
@@ -164,7 +169,12 @@ export function updateHud(flight, renderer) {
   if (at) {
     box.hidden = false; label.hidden = false;
     box.style.left = at.x + 'px'; box.style.top = at.y + 'px';
-    label.style.left = at.x + 'px'; label.style.top = at.y + 'px';
+    const stageEl = document.getElementById('stage');
+    const stageW = stageEl.clientWidth, stageH = stageEl.clientHeight;
+    // Label pins inside the safe centre zone even when the gate swings
+    // toward a side panel in a hard bank.
+    label.style.left = Math.max(stageW * 0.335, Math.min(stageW * 0.665, at.x)) + 'px';
+    label.style.top = Math.max(stageH * 0.195, at.y - stageW * 0.075 - 8) + 'px';
     label.textContent = gate ? `FORMATION GATE · ${fc.dist} m` : `ROOST RUNWAY · ${fc.dist} m`;
   } else { box.hidden = true; label.hidden = true; }
 
@@ -174,7 +184,14 @@ export function updateHud(flight, renderer) {
     f.pos.z - Math.cos(f.yaw) * 90,
   ]);
   const vv = $('velocityVector');
-  if (vel) { vv.hidden = false; vv.style.left = vel.x + 'px'; vv.style.top = vel.y + 'px'; }
+  if (vel) {
+    vv.hidden = false;
+    const stageEl = document.getElementById('stage');
+    vv.style.left = Math.max(stageEl.clientWidth * 0.26,
+      Math.min(stageEl.clientWidth * 0.74, vel.x)) + 'px';
+    vv.style.top = Math.max(stageEl.clientHeight * 0.24,
+      Math.min(stageEl.clientHeight * 0.62, vel.y + 10)) + 'px';
+  }
   else vv.hidden = true;
 
   // Old Sef tag rides his crane when he is straining or loose.
@@ -185,7 +202,11 @@ export function updateHud(flight, renderer) {
   const tag = $('sefTag');
   if ((f.sefLoose || f.sefEnergy < 45) && sefAt) {
     tag.hidden = false;
-    tag.style.left = Math.min(sefAt.x, innerWidth * 0.72) + 'px'; tag.style.top = sefAt.y + 'px';
+    const stage = document.getElementById('stage');
+    tag.style.left = Math.max(stage.clientWidth * 0.10,
+      Math.min(stage.clientWidth * 0.62, sefAt.x)) + 'px';
+    tag.style.top = Math.max(stage.clientHeight * 0.24,
+      Math.min(stage.clientHeight * 0.55, sefAt.y)) + 'px';
     tag.textContent = `Old Sef −${Math.max(0, Math.round(f.sefEnergy))} s`;
   } else tag.hidden = true;
 
@@ -194,5 +215,4 @@ export function updateHud(flight, renderer) {
     if (crane && crane.name !== 'Old Sef') dot.className = crane.scatter > 0.4 ? 'loose' : '';
   });
   $('decisionCard').hidden = !f.decisionOpen;
-  $('tutorial').hidden = f.time > 14;
 }
