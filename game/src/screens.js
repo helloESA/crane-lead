@@ -34,6 +34,7 @@ function nav(buttons) {
 
 export function showTitle(game, actions) {
   $('screen').hidden = false;
+  $('logoRow').style.display = '';
   $('hud').hidden = true;
   $('screenIntro').hidden = false;
   const done = Object.keys(game.grades).length;
@@ -50,25 +51,65 @@ export function showTitle(game, actions) {
 
 export function showMap(game, actions) {
   $('screen').hidden = false;
+  $('logoRow').style.display = 'none';
   $('hud').hidden = true;
   $('screenIntro').hidden = true;
-  const cards = LEGS.map((leg, i) => {
+  if (game.mapSel === undefined) game.mapSel = Math.min(game.unlocked, 8);
+  const sel = LEGS[game.mapSel];
+  const selLocked = game.mapSel > game.unlocked;
+  const selGrade = game.grades[game.mapSel];
+  // Winding route over a mini terrain strip painted per venue: each leg
+  // sits on its own coloured land (delta green, salt pink, storm grey…).
+  const blobs = LEGS.map(leg => {
+    const [x, y] = leg.map;
+    return `<ellipse cx="${x}" cy="${y}" rx="8.5" ry="14" fill="${leg.palette.ground[1]}" opacity="0.62"/>
+      <ellipse cx="${x - 2.5}" cy="${y + 4}" rx="5" ry="8.5" fill="${leg.palette.ground[3]}" opacity="0.6"/>
+      <ellipse cx="${x + 3}" cy="${y - 5}" rx="3.6" ry="6" fill="${leg.palette.waterLight}" opacity="0.65"/>`;
+  }).join('');
+  const route = LEGS.map((leg, i) =>
+    `${i ? 'L' : 'M'} ${leg.map[0]} ${leg.map[1]}`).join(' ');
+  const nodes = LEGS.map((leg, i) => {
     const locked = i > game.unlocked;
     const grade = game.grades[i];
-    return `<div class="card ${locked ? 'locked' : ''}">
-      <b>Leg ${leg.n} · ${leg.name}</b> ${grade ? `· grade ${grade}` : locked ? '· 🔒' : ''}<br>
-      ${leg.from} → ${leg.to}<br>${leg.gates} gates · ${leg.obstacle}
-      ${locked ? '' : `<br><button data-leg="${i}">Fly this leg</button>`}
-    </div>`;
+    return `<button class="mapNode ${i === game.mapSel ? 'sel' : ''} ${locked ? 'locked' : ''}"
+      style="left:${leg.map[0]}%;top:${leg.map[1]}%" data-node="${i}"
+      aria-label="Leg ${leg.n} ${leg.name}">
+      <span class="mapIcon">${locked ? '🔒' : leg.icon}</span>
+      <span class="mapNum">${leg.n}</span>
+      ${grade ? `<span class="mapGrade">${grade}</span>` : ''}
+    </button>
+    <span class="mapLabel" style="left:${leg.map[0]}%;top:${leg.map[1]}%;transform:translate(${leg.map[0] > 88 ? -82 : leg.map[0] < 12 ? -18 : -50}%, 2.05cqw)">${leg.name}</span>`;
   }).join('');
   const rigs = RIGS.map((rig, i) =>
     `<div class="card"><b>${rig.name}</b>${i === game.rigIndex ? ' · rigged' : ''}<br>
      ${rig.wing}. ${rig.note}<br><button data-rig="${i}">Rig this glider</button></div>`).join('');
   $('screenBody').innerHTML =
-    `<p><b>Migration map</b> — gates narrow, shear rises, Old Sef tires faster every leg.</p>
-     <div class="grid">${cards}</div><p><b>Pedal gliders</b></p><div class="grid">${rigs}</div>`;
-  $('screenBody').querySelectorAll('[data-leg]').forEach(b =>
-    b.onclick = () => actions.fly(Number(b.dataset.leg)));
+    `<p><b>Migration map</b> — nine venues, nine weathers. Gates narrow, shear rises, Old Sef tires faster.</p>
+     <div id="routeMap">
+       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+         <rect width="100" height="100" fill="#bfe0ea"/>
+         ${blobs}
+         <path d="${route}" fill="none" stroke="#fff8e7" stroke-width="1.7" stroke-linecap="round"/>
+         <path d="${route}" fill="none" stroke="#b30f22" stroke-width="0.85"
+           stroke-dasharray="2.4 1.8" stroke-linecap="round"/>
+       </svg>
+       ${nodes}
+     </div>
+     <div id="legPreview">
+       <div id="legSwatch" style="background:linear-gradient(180deg,${sel.palette.zenith},${sel.palette.horizon} 58%,${sel.palette.ground[1]})">
+         <span>${sel.icon}</span></div>
+       <div id="legPreviewText">
+         <b>Leg ${sel.n} · ${sel.name}</b>${selGrade ? ` · grade ${selGrade}` : ''}${selLocked ? ' · 🔒 roost the previous leg first' : ''}<br>
+         ${sel.blurb}<br>
+         <span class="legMeta">${sel.from} → ${sel.to} · ${sel.gates} gates · ${sel.obstacle}</span>
+       </div>
+       ${selLocked ? '' : `<button id="flySel">▶ Fly Leg ${sel.n}</button>`}
+     </div>
+     <p><b>Pedal gliders</b></p><div class="grid">${rigs}</div>`;
+  $('screenBody').querySelectorAll('[data-node]').forEach(b =>
+    b.onclick = () => { game.mapSel = Number(b.dataset.node); showMap(game, actions); });
+  const flyBtn = $('flySel');
+  if (flyBtn) flyBtn.onclick = () => actions.fly(game.mapSel);
   $('screenBody').querySelectorAll('[data-rig]').forEach(b =>
     b.onclick = () => { game.rigIndex = Number(b.dataset.rig); actions.rigChanged(); showMap(game, actions); });
   nav(game.paused
@@ -78,6 +119,7 @@ export function showMap(game, actions) {
 
 export function showGallery(game, actions) {
   $('screen').hidden = false;
+  $('logoRow').style.display = '';
   $('hud').hidden = true;
   $('screenIntro').hidden = true;
   const cards = flockSlots().map(c =>
@@ -91,6 +133,7 @@ export function showGallery(game, actions) {
 
 export function showFeats(game, actions) {
   $('screen').hidden = false;
+  $('logoRow').style.display = '';
   $('hud').hidden = true;
   $('screenIntro').hidden = true;
   const cards = FEATS.map(feat => {
@@ -105,6 +148,7 @@ export function showFeats(game, actions) {
 
 export function showDebrief(game, flight, actions) {
   $('screen').hidden = false;
+  $('logoRow').style.display = '';
   $('hud').hidden = true;
   $('screenIntro').hidden = true;
   const f = flight, b = f.breakdown;
@@ -131,6 +175,7 @@ export function showDebrief(game, flight, actions) {
 
 export function showFailure(game, flight, actions) {
   $('screen').hidden = false;
+  $('logoRow').style.display = '';
   $('hud').hidden = true;
   $('screenIntro').hidden = true;
   $('screenBody').innerHTML =

@@ -138,6 +138,9 @@ function handleEvents() {
       sfx.warningCall(); sfx.craneCall();
       showBanner('RIDGE HAWK! LEFT WING SCATTERED');
       showRadio('Kell', 'Hawk! Scatter — no, hold, HOLD!');
+    } else if (kind === 'wall') {
+      sfx.warningCall();
+      showBanner('CANYON WALL — CENTRE THE V');
     } else if (kind === 'sef-drop') {
       sfx.warningCall();
       showBanner('OLD SEF IS FALLING BEHIND');
@@ -170,7 +173,8 @@ function handleEvents() {
 // Staged scenes for screenshots (?shot=cover|cockpit|decision|debrief|map):
 // real renders of the game's own state, posed mid-sortie.
 function stageShot(name) {
-  const leg = LEGS[3];
+  const legShot = /^leg([1-9])$/.exec(name);
+  const leg = legShot ? LEGS[Number(legShot[1]) - 1] : LEGS[3];
   flight = newFlight(leg, RIGS[0]);
   const gate = flight.course.gates[3];
   flight.course.gates.forEach((g, i) => { if (i < 3) g.clean = true; });
@@ -207,9 +211,14 @@ function stageShot(name) {
     showDebrief(game, flight, actions);
   }
   if (name === 'map') {
-    game.unlocked = 3; game.grades = { 0: 'S', 1: 'A', 2: 'B' };
+    game.unlocked = 5; game.grades = { 0: 'S', 1: 'A', 2: 'B', 3: 'A' };
+    game.mapSel = 5;
     game.mode = 'title';
     showMap(game, actions);
+  }
+  if (legShot) { // venue evidence pose: mid-course, decision closed
+    flight.decisionOpen = false;
+    showBanner(`LEG ${leg.n} · ${leg.name.toUpperCase()}`, 60);
   }
   if (name === 'guide') {
     game.guide = true; game.guideAuto = false;

@@ -12,7 +12,10 @@ V of 27 named cranes. Thread every Formation Gate with the whole flock
 inside, keep the slipstream ribbons taut with smooth turns, watch Old
 Sef's timer, and land the flock at the roost runway before dark.
 
-- 9 migration legs with rising shear, fog, a ridge hawk and storm edge
+- 9 migration legs, nine venues: Delta Dawn paddy mirrors, Reed Maze
+  zigzag towers, Salt Flats thermals, Shear Coast cliffs, Fog Marsh
+  bell gates, Canyon Thermals walls and drafts, Hawk Ridge predator,
+  Storm Edge gusts and rain, Home Roost Dusk lanterns
 - 3 pedal gliders with different turn, pedal and ribbon-grip feel
 - 27 named cranes, a flock gallery, and a 24-feat achievement list
 - Hybrid HUD: gate target box and velocity vector, heading tape,

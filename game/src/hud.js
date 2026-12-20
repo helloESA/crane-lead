@@ -143,8 +143,13 @@ export function updateHud(flight, renderer) {
   $('sefVal').textContent = f.sefLoose ? `loose · ${Math.max(0, Math.round(f.sefEnergy))} s` : `${Math.round(f.sefEnergy)} s`;
 
   const fc = forecast(f);
-  $('forecastText').textContent =
-    `shear ${fc.shearSide[0].toUpperCase()}, Sef ${fc.sefIn10} s`;
+  const shortNote = { 'THERMAL LIFT': 'thermal lift', 'REED CROSSWIND': 'reed crosswind',
+    'CANYON UPDRAFT': 'updraft', 'CANYON DOWNDRAFT': 'downdraft',
+    'STORM GUST': 'storm gust', 'FOG · FOLLOW THE BELLS': 'fog · bells',
+    'CANYON WALL — CENTRE THE V': 'canyon wall' }[fc.venueNote];
+  $('forecastText').textContent = shortNote
+    ? `${shortNote}, Sef ${fc.sefIn10} s`
+    : `shear ${fc.shearSide[0].toUpperCase()}, Sef ${fc.sefIn10} s`;
 
   const worst = Math.max(f.strainL, f.strainR);
   const warn = $('warning');
@@ -152,6 +157,8 @@ export function updateHud(flight, renderer) {
   else if (f.looseL || f.looseR) {
     warn.textContent = `⚠ RIBBON SNAPPED · ${f.looseL ? 'LEFT' : 'RIGHT'} LOOSE`;
     warn.hidden = false;
+  } else if (f.venueNote && /WALL|GUST|CROSSWIND/.test(f.venueNote)) {
+    warn.textContent = `⚠ ${f.venueNote}`; warn.hidden = false;
   } else if (worst > 0.68) {
     warn.textContent = `⚠ RIBBON TENSION · ${f.strainL > f.strainR ? 'LEFT' : 'RIGHT'}`;
     warn.hidden = false;

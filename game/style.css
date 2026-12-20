@@ -84,7 +84,7 @@ body { display: grid; place-items: center; font-family: Fredoka, system-ui, sans
 #gateStrip i.done { background: #2a9d8f; color: #fff; border-color: #17301f; }
 #gateStrip i.broken { background: #b30f22; color: #fff; border-color: #17301f; }
 #gateStrip i.active { background: #ffb703; color: #3a2a00; border-color: #17301f; box-shadow: 0 0 0 .3cqw rgba(255,183,3,.45); }
-#gateStrip .track { width: 2.2cqw; height: .45cqw; border-radius: 999px; background: #d9c7a7; overflow: hidden; }
+#gateStrip .track { width: 1.35cqw; height: .45cqw; border-radius: 999px; background: #d9c7a7; overflow: hidden; }
 #gateStrip .track b { display: block; height: 100%; background: #386641; }
 #windLine { margin-top: .45cqw; display: flex; align-items: center; gap: .6cqw; white-space: nowrap; font-size: 1.55cqw; }
 #windArrow {
@@ -232,8 +232,7 @@ body { display: grid; place-items: center; font-family: Fredoka, system-ui, sans
 #screenBody .total { font-family: Fredoka, sans-serif; font-size: 2.6cqw; color: #386641; }
 #screenNav {
   display: flex; gap: 1cqw; flex-wrap: wrap; margin-top: 1.6cqw;
-  position: sticky; bottom: -2cqw; padding: 1cqw 0 .4cqw;
-  background: linear-gradient(180deg, rgba(250,243,220,0), rgba(250,243,220,.98) 38%);
+  padding: 1cqw 0 .4cqw;
 }
 #screenNav button {
   font-family: Fredoka, sans-serif; font-weight: 700; font-size: 2cqw; cursor: pointer;
@@ -298,3 +297,54 @@ body { display: grid; place-items: center; font-family: Fredoka, system-ui, sans
 #bankTicks i.zero { height: 1.35cqw; background: #ffb703; }
 #bankTicks i:nth-child(4) { transform: rotate(21deg); } #bankTicks i:nth-child(5) { transform: rotate(42deg); }
 #attitude label { display: block; margin-top: .25cqw; font-size: 1.25cqw; letter-spacing: .3cqw; color: #e9d8a6; font-weight: 700; }
+
+/* Migration route map: winding path over per-venue mini terrain. */
+#routeMap {
+  position: relative; width: 100%; aspect-ratio: 16 / 6.9; overflow: hidden;
+  border: 2px solid #b08968; border-radius: 1.4cqw; background: #bfe0ea;
+}
+#routeMap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mapNode {
+  position: absolute; transform: translate(-50%, -50%); z-index: 2;
+  width: 5.6cqw; height: 5.6cqw; border-radius: 50%; cursor: pointer;
+  background: #fff8e7; border: .4cqw solid #b08968; padding: 0;
+  display: grid; place-items: center; line-height: 1;
+  box-shadow: 0 3px 9px rgba(61,43,31,.4);
+}
+.mapNode .mapIcon { font-size: 2.15cqw; }
+.mapNode .mapNum {
+  position: absolute; right: -.7cqw; bottom: -.7cqw; width: 2.1cqw; height: 2.1cqw;
+  border-radius: 50%; background: #17301f; color: #ffd166; display: grid; place-items: center;
+  font-family: Fredoka, sans-serif; font-weight: 700; font-size: 1.35cqw;
+}
+.mapNode .mapGrade {
+  position: absolute; left: -.7cqw; top: -.9cqw; min-width: 2.1cqw; height: 2.1cqw;
+  border-radius: 999px; background: #2a9d8f; color: #fff; display: grid; place-items: center;
+  font-family: Fredoka, sans-serif; font-weight: 700; font-size: 1.35cqw; padding: 0 .4cqw;
+}
+.mapNode.sel { border-color: #b30f22; box-shadow: 0 0 0 .55cqw rgba(255,183,3,.85), 0 4px 12px rgba(0,0,0,.4); }
+.mapNode.locked { filter: grayscale(.75); opacity: .72; }
+.mapNode:hover { border-color: #17301f; }
+.mapLabel {
+  position: absolute; transform: translate(-50%, 2.05cqw); z-index: 3;
+  font-family: Fredoka, sans-serif; font-weight: 700; font-size: 1.32cqw;
+  color: #17301f; background: rgba(255,248,231,.88); border-radius: 999px;
+  padding: .08cqw .8cqw; white-space: nowrap; pointer-events: none;
+}
+#legPreview {
+  display: flex; gap: 1.4cqw; align-items: center; margin-top: 1.1cqw;
+  background: #fff8e7; border: 2px solid #d9c7a7; border-radius: 1.2cqw; padding: 1cqw 1.3cqw;
+}
+#legSwatch {
+  flex: none; width: 11cqw; height: 7.4cqw; border-radius: 1cqw;
+  border: 2px solid #b08968; display: grid; place-items: center;
+  font-size: 3.4cqw; text-shadow: 0 2px 8px rgba(255,255,255,.9);
+}
+#legPreviewText { flex: 1; font-size: 1.62cqw; line-height: 1.42; }
+#legPreviewText .legMeta { color: #386641; }
+#flySel {
+  flex: none; font-family: Fredoka, sans-serif; font-weight: 700; font-size: 1.85cqw;
+  cursor: pointer; background: #386641; color: #fff; border: 2px solid #17301f;
+  border-radius: 999px; padding: .8cqw 1.9cqw;
+}
+#flySel:hover { background: #2a9d8f; }

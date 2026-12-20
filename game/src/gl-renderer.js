@@ -1,6 +1,8 @@
-// Custom WebGL renderer: dawn sky dome, patchwork delta terrain, pedal
-// glider, volumetric cranes, formation gates and slipstream ribbons.
-// No engine, no library. Flat-shaded triangle soup with fog.
+// Custom WebGL renderer: nine venue skies and terrains (delta, reed maze,
+// salt flats, shear coast, fog marsh, canyon, hawk ridge, storm edge,
+// lantern dusk), pedal glider, volumetric cranes, formation gates and
+// slipstream ribbons. No engine, no library. Flat-shaded triangles + fog.
+import { canyonCentre } from './data-legs.js';
 
 const VERT = `
 attribute vec3 aPos; attribute vec3 aCol; attribute vec3 aNor;
@@ -123,6 +125,14 @@ class Mesh {
         [cx + Math.cos(a2) * rx, cy, cz + Math.sin(a2) * rz], col);
     }
   }
+  flatRing(cx, cy, cz, R, w, col) { // horizontal shimmer ring (thermals)
+    const seg = 26;
+    for (let i = 0; i < seg; i++) {
+      const a1 = i / seg * 6.283, a2 = (i + 1) / seg * 6.283;
+      const P = (a, r) => [cx + Math.cos(a) * r, cy, cz + Math.sin(a) * r];
+      this.quad(P(a1, R - w), P(a2, R - w), P(a2, R + w), P(a1, R + w), col);
+    }
+  }
   ring(cx, cy, cz, R, tube, colA, colB) {
     const seg = 40, tseg = 8;
     for (let i = 0; i < seg; i++) {
@@ -152,13 +162,22 @@ const C = {
   shadow: hex('#2d4a32'), cloud: hex('#ffffff'), cloudShade: hex('#f7ead2'),
 };
 
-// Dawn sky dome with gradient and a low sun, centred on the camera.
-function buildSky(m, eye, leg) {
+// Convert a leg palette (hex strings in data) to rgb arrays once per frame.
+function paletteOf(leg) {
+  const q = leg.palette;
+  return { horizon: hex(q.horizon), mid: hex(q.mid), zenith: hex(q.zenith),
+    sun: hex(q.sun), sunY: q.sunY, cloud: hex(q.cloud), cloudShade: hex(q.cloudShade),
+    ground: q.ground.map(hex), water: hex(q.water), waterLight: hex(q.waterLight),
+    bank: hex(q.bank), ridge: q.ridge.map(hex) };
+}
+
+// Venue sky dome with gradient and sun, centred on the camera.
+function buildSky(m, eye, leg, pal, t) {
   const R = 1900, seg = 28;
-  const horizon = mixc(hex('#f7e7c3'), leg.sky, 0.35);
-  const mid = mixc(hex('#bfe6ef'), leg.sky, 0.55);
-  const zenith = mixc(hex('#5db9d6'), leg.sky, 0.45);
-  const bands = [[-0.06, horizon], [0.10, horizon], [0.34, mid], [0.85, zenith]];
+  const flash = leg.venue === 'storm' && (t % 7) < 0.14 ? 0.45 : 0; // far lightning
+  const lift = c => c.map(v => Math.min(1, v + flash));
+  const bands = [[-0.06, lift(pal.horizon)], [0.10, lift(pal.horizon)],
+                 [0.34, lift(pal.mid)], [0.85, lift(pal.zenith)]];
   for (let i = 0; i < seg; i++) {
     const a1 = i / seg * 6.283, a2 = (i + 1) / seg * 6.283;
     for (let j = 0; j < bands.length - 1; j++) {
@@ -167,11 +186,12 @@ function buildSky(m, eye, leg) {
       m.quadC(P(a1, h1), P(a2, h1), P(a2, h2), P(a1, h2), c1, c1, c2, c2);
     }
   }
-  // Sun disc + halo, low in the east the flock flies toward.
-  const sunDir = norm([0.40, 0.22, -0.89]);
+  // Sun disc + halo; height and colour are the venue's hour.
+  const sunDir = norm([0.40, pal.sunY, -0.89]);
   const sc = [eye[0] + sunDir[0] * R * 0.96, eye[1] + sunDir[1] * R * 0.96, eye[2] + sunDir[2] * R * 0.96];
   const side = norm(cross(sunDir, [0, 1, 0])), up = cross(side, sunDir);
-  for (const [r, col] of [[210, hex('#ffe9b8')], [120, hex('#fff3c4')], [74, hex('#fffbe8')]]) {
+  const halo = mixc(pal.sun, pal.horizon, 0.45);
+  for (const [r, col] of [[210, halo], [120, pal.sun], [74, hex('#fffbe8')]]) {
     for (let i = 0; i < 20; i++) {
       const a1 = i / 20 * 6.283, a2 = (i + 1) / 20 * 6.283;
       const P = a => [sc[0] + (side[0] * Math.cos(a) + up[0] * Math.sin(a)) * r,
@@ -180,95 +200,182 @@ function buildSky(m, eye, leg) {
       m.tri(sc, P(a1), P(a2), col);
     }
   }
+  if (leg.venue === 'dusk') { // first stars over the lantern roost
+    for (let i = 0; i < 90; i++) {
+      const a = hash(i, 31) * 6.283, h = 0.28 + hash(i, 47) * 0.62;
+      const c = [eye[0] + Math.cos(a) * R * 0.97, eye[1] + h * R, eye[2] + Math.sin(a) * R * 0.97];
+      m.ball(c[0], c[1], c[2], 3.2, 3.2, 3.2, hex('#fff6d8'), 5, 3);
+    }
+  }
 }
 
 function riverCentre(z) { return Math.sin(z * 0.004) * 60 + Math.sin(z * 0.0013) * 40; }
-function terrainHeight(x, z) {
+function terrainHeight(x, z, leg) {
+  const venue = leg ? leg.venue : 'delta';
+  if (venue === 'salt') return 0.4 + hash(Math.floor(x / 60), Math.floor(z / 60)) * 0.8;
+  if (venue === 'coast') { // sea on the left, cliff wall, grass headland
+    if (x < -95) return -2;
+    if (x < -38) return 26 + (x + 95) * 0.55 + Math.sin(z * 0.02) * 4;
+    return 34 + Math.sin(x * 0.012) * 4 + Math.abs(x - 60) * 0.03;
+  }
+  if (venue === 'canyon') { // flat slot floor, strata walls either side
+    const off = Math.abs(x - canyonCentre(z));
+    if (off < 82) return 1 + Math.sin(z * 0.01) * 1.2;
+    return Math.min(150, (off - 82) * 1.55 + Math.sin(z * 0.015 + x * 0.01) * 9);
+  }
+  if (venue === 'ridge') // high pine shoulders falling to a stream
+    return Math.max(2, 26 + Math.abs(x) * 0.16 + (Math.sin(x * 0.014) + Math.cos(z * 0.009)) * 9
+      - Math.exp(-Math.pow((x - riverCentre(z)) / 44, 2)) * 22);
   const river = Math.exp(-Math.pow((x - riverCentre(z)) / 58, 2));
   const rolling = (Math.sin(x * 0.011) + Math.cos(z * 0.008)) * 6 + Math.abs(x) * 0.045;
-  return Math.max(0, rolling - river * 10);
+  const flat = venue === 'fog' ? 0.35 : venue === 'reed' ? 0.55 : 1;
+  return Math.max(0, rolling * flat - river * 10);
 }
 
-const FIELD_COLOURS = [C.grass, C.grass2, C.paddy, C.reed, C.paddyWet, hex('#a9c46b'), hex('#5d8f5a')];
 
-function buildTerrain(m, focusZ) {
+function buildTerrain(m, focusZ, leg, pal, t) {
+  const venue = leg.venue;
   const step = 26, x0 = -416, x1 = 416, z0 = focusZ + 180, z1 = focusZ - 1550;
   for (let x = x0; x < x1; x += step) for (let z = z0; z > z1; z -= step) {
-    const P = (px, pz) => [px, terrainHeight(px, pz), pz];
+    const P = (px, pz) => [px, terrainHeight(px, pz, leg), pz];
     const cx = x + step / 2, cz = z - step / 2;
-    const riverDist = Math.abs(cx - riverCentre(cz));
     let col;
-    if (riverDist < 34) col = riverDist < 17 ? C.riverLight : C.river;
-    else if (riverDist < 48) col = C.sand;
-    else {
-      // Patchwork fields: colour by field block, not by cell checker.
+    if (venue === 'coast' && cx < -70) {
+      // Open sea with moving surf bands near the cliff foot.
+      const surf = Math.sin(cz * 0.055 + t * 1.6) > 0.72 && cx > -150;
+      col = surf ? hex('#ffffff') : (hash(cx, cz) > 0.5 ? pal.water : pal.waterLight);
+    } else if (venue === 'canyon') {
+      const hgt = terrainHeight(cx, cz, leg);
+      const strata = Math.floor(hgt / 17 + hash(Math.floor(cz / 90), 3) * 0.7);
+      col = pal.ground[Math.abs(strata) % pal.ground.length];
+      if (hgt < 4 && hash(cx, cz) > 0.86) col = pal.water; // slot-floor pools
+    } else if (venue === 'salt') {
       const bx = Math.floor((x - x0) / (step * 3)), bz = Math.floor((z0 - z) / (step * 2));
-      const h = hash(bx, bz);
-      col = FIELD_COLOURS[Math.floor(h * FIELD_COLOURS.length)];
-      const vary = 0.94 + hash(cx, cz) * 0.12;
-      col = col.map(c => Math.min(1, c * vary));
-      if (h > 0.93) col = C.paddyWet; // flooded paddy catching the sky
+      col = pal.ground[Math.floor(hash(bx, bz) * pal.ground.length)];
+      if (hash(bx + 40, bz) > 0.82) col = pal.water; // pink brine pools
+    } else {
+      const riverDist = Math.abs(cx - riverCentre(cz));
+      if (riverDist < 34) col = riverDist < 17 ? pal.waterLight : pal.water;
+      else if (riverDist < 48) col = pal.bank;
+      else {
+        const bx = Math.floor((x - x0) / (step * 3)), bz = Math.floor((z0 - z) / (step * 2));
+        const h = hash(bx, bz);
+        col = pal.ground[Math.floor(h * pal.ground.length)];
+        if (venue === 'fog' && h > 0.78) col = pal.water; // marsh pools
+        if (venue === 'delta' && h > 0.93) col = pal.waterLight; // flooded paddy
+      }
     }
+    const vary = 0.94 + hash(cx, cz) * 0.12;
+    col = col.map(c => Math.min(1, c * vary));
     m.quad(P(x, z), P(x + step, z), P(x + step, z - step), P(x, z - step), col);
   }
-  // Reed beds hugging the river banks.
-  for (let i = 0; i < 190; i++) {
-    const z = focusZ + 120 - ((i * 149) % 1450);
-    const side = i % 2 ? 1 : -1;
-    const x = riverCentre(z) + side * (40 + hash(i, 7) * 26);
-    const y = terrainHeight(x, z);
-    m.cone(x, y, z, 2.4 + hash(i, 3) * 1.6, 6 + hash(i, 5) * 6, i % 3 ? C.reed : C.reedDark, 5);
+
+  // Venue props: the thing you remember the leg by.
+  if (venue === 'reed' || venue === 'delta' || venue === 'fog') {
+    const n = venue === 'reed' ? 260 : 170;
+    for (let i = 0; i < n; i++) {
+      const z = focusZ + 120 - ((i * 149) % 1450);
+      const side = i % 2 ? 1 : -1;
+      const x = riverCentre(z) + side * (40 + hash(i, 7) * (venue === 'reed' ? 130 : 26));
+      const y = terrainHeight(x, z, leg);
+      const tall = venue === 'reed' ? 13 + hash(i, 5) * 15 : 6 + hash(i, 5) * 6;
+      m.cone(x, y, z, 2.4 + hash(i, 3) * 1.8, tall, i % 3 ? pal.ground[3] : pal.ground[0], 5);
+    }
   }
-  // Tree clusters: trunk, layered canopy balls, occasional dead snag.
-  for (let i = 0; i < 90; i++) {
+  if (venue === 'salt') { // crystal clusters + shimmering thermal columns
+    for (let i = 0; i < 70; i++) {
+      const x = Math.sin(i * 71.3) * 330, z = focusZ + 90 - ((i * 167) % 1400);
+      m.cone(x, 0.4, z, 3 + hash(i, 2) * 4, 5 + hash(i, 6) * 9, hex('#ffffff'), 6);
+      m.cone(x + 6, 0.4, z + 4, 2, 3.5 + hash(i, 8) * 5, hex('#f6cdd8'), 6);
+    }
+  }
+  if (venue === 'coast') { // cliff rocks in the surf + headland pines
+    for (let i = 0; i < 46; i++) {
+      const z = focusZ + 100 - ((i * 131) % 1400);
+      m.ball(-88 - hash(i, 3) * 40, 1.5, z, 9 + hash(i, 5) * 8, 5, 8, hex('#6b7a7a'), 7, 4);
+      m.ball(-70, 3.2, z + 18, 13, 1.6, 5, hex('#ffffff'), 8, 3); // surf foam
+    }
+  }
+  if (venue === 'fog') { // dead snags standing in the marsh
+    for (let i = 0; i < 40; i++) {
+      const x = Math.sin(i * 97.7) * 300, z = focusZ + 90 - ((i * 181) % 1380);
+      const y = terrainHeight(x, z, leg);
+      m.tube([x, y, z], [x + 3, y + 22 + hash(i, 4) * 10, z], 1.1, 0.4, hex('#4a4238'), 5);
+      m.tube([x + 2, y + 15, z], [x + 11, y + 21, z + 3], 0.55, 0.2, hex('#4a4238'), 5);
+      m.tube([x + 1.4, y + 18, z], [x - 8, y + 25, z - 2], 0.5, 0.18, hex('#4a4238'), 5);
+    }
+  }
+  if (venue === 'canyon') { // boulders + scrub on the slot floor
+    for (let i = 0; i < 60; i++) {
+      const z = focusZ + 90 - ((i * 151) % 1400);
+      const x = canyonCentre(z) + (hash(i, 9) - 0.5) * 150;
+      if (Math.abs(x - canyonCentre(z)) < 34) continue;
+      m.ball(x, terrainHeight(x, z, leg) + 2, z, 5 + hash(i, 3) * 6, 4, 5, pal.ground[1], 7, 4);
+    }
+  }
+  // Trees: pines on the ridge/storm/dusk, round canopy elsewhere.
+  const pine = venue === 'ridge' || venue === 'storm' || venue === 'dusk' || venue === 'coast';
+  const treeN = venue === 'salt' || venue === 'canyon' ? 0 : venue === 'ridge' ? 150 : 85;
+  for (let i = 0; i < treeN; i++) {
     const gx = Math.sin(i * 127.1) * 350, gz = focusZ + 110 - ((i * 173) % 1420);
-    if (Math.abs(gx - riverCentre(gz)) < 55) continue;
+    if (venue !== 'coast' && Math.abs(gx - riverCentre(gz)) < 55) continue;
+    if (venue === 'coast' && gx < -20) continue;
     const trees = 2 + (i % 3);
     for (let k = 0; k < trees; k++) {
       const x = gx + (hash(i, k) - 0.5) * 22, z = gz + (hash(k, i) - 0.5) * 22;
-      const y = terrainHeight(x, z), s = 0.8 + hash(i + k, 9) * 0.7;
-      m.box(x, y + 3.2 * s, z, 1.3, 6.4 * s, 1.3, C.darkWood);
-      m.ball(x, y + (8.5 + hash(k, 4) * 2) * s, z, 5.6 * s, 4.4 * s, 5.6 * s,
-             k % 2 ? C.teal : C.reedDark, 8, 4);
-      m.ball(x + 2.6 * s, y + 6.8 * s, z + 1.5, 3.6 * s, 2.9 * s, 3.6 * s, C.reed, 7, 4);
+      const y = terrainHeight(x, z, leg), sc = 0.8 + hash(i + k, 9) * 0.7;
+      m.box(x, y + 3.2 * sc, z, 1.3, 6.4 * sc, 1.3, C.darkWood);
+      if (pine) {
+        m.cone(x, y + 4.5 * sc, z, 5.4 * sc, 11 * sc, pal.ground[0], 7);
+        m.cone(x, y + 9.5 * sc, z, 3.8 * sc, 8.5 * sc, pal.ground[1], 7);
+      } else {
+        m.ball(x, y + (8.5 + hash(k, 4) * 2) * sc, z, 5.6 * sc, 4.4 * sc, 5.6 * sc,
+               k % 2 ? pal.ground[0] : pal.ground[3], 8, 4);
+        m.ball(x + 2.6 * sc, y + 6.8 * sc, z + 1.5, 3.6 * sc, 2.9 * sc, 3.6 * sc, pal.ground[2], 7, 4);
+      }
     }
   }
-  // Layered mountain ridges, far and near, with snow-kissed crests.
-  for (const [dist, base, peak, col, snow] of [
-    [640, -20, 300, hex('#7d9bb8'), false],
-    [500, -16, 215, hex('#5b8e7d'), false],
-    [392, -10, 130, hex('#4a7a63'), false],
-  ]) {
-    for (const side of [-1, 1]) {
-      let prev = null;
-      for (let i = 0; i <= 22; i++) {
-        const z = focusZ + 260 - i * 86;
-        const hgt = base + peak * (0.45 + 0.55 * Math.abs(Math.sin(i * 1.7 + side * 2 + dist)));
-        const x = side * (dist + Math.sin(i * 0.9 + side) * 46);
-        const crest = [x, hgt, z], foot = [side * (dist - 150), -6, z];
-        if (prev) {
-          m.quad(prev.foot, foot, crest, prev.crest,
+  // Layered ridges in the venue palette (canyon walls replace them).
+  if (venue !== 'canyon') {
+    const layers = [[640, -20, 300, pal.ridge[0]], [500, -16, 215, pal.ridge[1]], [392, -10, 130, pal.ridge[2]]];
+    for (const [dist, base, peak, col] of layers) {
+      for (const side of [-1, 1]) {
+        if (venue === 'coast' && side < 0) continue; // open sea to the left
+        let prev = null;
+        for (let i = 0; i <= 22; i++) {
+          const z = focusZ + 260 - i * 86;
+          const hgt = base + peak * (0.45 + 0.55 * Math.abs(Math.sin(i * 1.7 + side * 2 + dist)));
+          const x = side * (dist + Math.sin(i * 0.9 + side) * 46);
+          const crest = [x, hgt, z], foot = [side * (dist - 150), -6, z];
+          if (prev) m.quad(prev.foot, foot, crest, prev.crest,
             col.map(c => Math.min(1, c * (0.9 + hash(i, side) * 0.22))));
-          if (snow) m.tri(
-            [crest[0], crest[1] - peak * 0.16, crest[2] - 20],
-            [crest[0], crest[1] - peak * 0.16, crest[2] + 20], crest, C.white);
+          prev = { crest, foot };
         }
-        prev = { crest, foot };
       }
     }
   }
 }
 
-// Puffy volumetric clouds: clustered squashed spheres, cream-lit tops.
-function buildClouds(m, focusZ, t) {
-  for (let i = 0; i < 15; i++) {
-    const x = Math.sin(i * 91.7) * 460 + Math.sin(t * 0.02 + i) * 8;
+// Venue clouds: puffy dawn cream, low storm slabs, fog banks, dusk pink.
+function buildClouds(m, focusZ, t, leg, pal) {
+  const storm = leg.venue === 'storm', fog = leg.venue === 'fog';
+  const n = storm ? 22 : fog ? 18 : 15;
+  for (let i = 0; i < n; i++) {
+    const x = Math.sin(i * 91.7) * 460 + Math.sin(t * (storm ? 0.14 : 0.02) + i) * (storm ? 26 : 8);
     const z = focusZ - ((i * 211) % 1350) + 60;
-    const y = 215 + (i % 4) * 24, s = 0.7 + hash(i, 2) * 0.75;
-    m.ball(x, y, z, 44 * s, 13 * s, 24 * s, C.cloudShade, 9, 4);
-    m.ball(x - 26 * s, y + 7 * s, z + 4, 30 * s, 12 * s, 20 * s, C.cloud, 9, 4);
-    m.ball(x + 24 * s, y + 9 * s, z - 3, 34 * s, 14 * s, 22 * s, C.cloud, 9, 4);
-    m.ball(x + 2, y + 15 * s, z, 26 * s, 12 * s, 19 * s, hex('#ffffff'), 9, 4);
+    const y = fog ? 96 + (i % 4) * 17 : storm ? 168 + (i % 4) * 20 : 215 + (i % 4) * 24;
+    const s = (0.7 + hash(i, 2) * 0.75) * (storm ? 1.5 : 1);
+    m.ball(x, y, z, 44 * s, (storm ? 9 : 13) * s, 24 * s, pal.cloudShade, 9, 4);
+    m.ball(x - 26 * s, y + 7 * s, z + 4, 30 * s, 12 * s, 20 * s, pal.cloud, 9, 4);
+    m.ball(x + 24 * s, y + 9 * s, z - 3, 34 * s, 14 * s, 22 * s, pal.cloud, 9, 4);
+    if (!storm) m.ball(x + 2, y + 15 * s, z, 26 * s, 12 * s, 19 * s, pal.cloud, 9, 4);
+  }
+  if (storm) { // slanting rain streaks around the flight line
+    for (let i = 0; i < 130; i++) {
+      const x = Math.sin(i * 61.3) * 190, z = focusZ + 40 - ((i * 97 + t * 260) % 620);
+      const y = 26 + ((i * 53 + t * 190) % 130);
+      m.box(x, y, z, 0.32, 9, 0.32, hex('#c3d4e8'), 0, 0, 0.42);
+    }
   }
 }
 
@@ -345,7 +452,7 @@ function buildGlider(m, f, t) {
   box([0, 0.5, -6.6], [10.5, 0.85, 0.35], C.darkWood, 0, propA);
   m.ball(...local([0, 0.5, -6.6]), 0.95, 0.95, 0.7, C.brass, 8, 4);
   // Ground shadow blob.
-  const gy = terrainHeight(p[0], p[2]) + 0.35;
+  const gy = terrainHeight(p[0], p[2], f.leg) + 0.35;
   m.disc(p[0] + 6, gy, p[2] + 4, 17, 7, C.shadow);
   return { leftTip: local([-16.2, 2.4, 0]), rightTip: local([16.2, 2.4, 0]) };
 }
@@ -414,7 +521,7 @@ function buildCrane(m, f, crane, t) {
     }
     tube(shoulder, wrist, 0.42, 0.3, body);
   }
-  const gy = terrainHeight(p[0], p[2]) + 0.3;
+  const gy = terrainHeight(p[0], p[2], f.leg) + 0.3;
   m.disc(p[0] + 4, gy, p[2] + 3, 6.5, 3.2, C.shadow, 10);
   return p;
 }
@@ -437,14 +544,63 @@ function ribbon(m, a, b, col, sag, dashed) {
   }
 }
 
-function buildCourse(m, f, t) {
+function buildCourse(m, f, t, pal) {
+  const venue = f.leg.venue;
+  // Reed towers the zigzag threads between.
+  for (const tw of f.course.towers || []) {
+    for (let k = 0; k < 5; k++) {
+      const ox = (hash(tw.z, k) - 0.5) * 15, oz = (hash(k, tw.z) - 0.5) * 15;
+      m.cone(tw.x + ox, 0, tw.z + oz, 4.6, tw.h * (0.8 + hash(k, 7) * 0.35),
+             k % 2 ? pal.ground[0] : pal.ground[3], 6);
+    }
+    m.ball(tw.x, tw.h + 3, tw.z, 2.0, 2.6, 2.0, hex('#e9d8a6'), 7, 4); // reed head
+  }
+  // Thermal columns: stacked shimmer rings where the lift lives.
+  if ((f.leg.weather || {}).thermal > 3) {
+    for (const th of f.course.thermals) {
+      for (let i = 0; i < 5; i++) {
+        const y = 14 + i * 19 + Math.sin(t * 2.2 + i * 1.4 + th.z) * 3;
+        m.flatRing(th.x, y, th.z, 15 - i * 1.6, 0.8, i % 2 ? hex('#ffd9a8') : hex('#fff3d6'));
+      }
+    }
+  }
+  // Lantern poles guiding the fog and dusk lines home.
+  for (const ln of f.course.lanterns || []) {
+    const gy = terrainHeight(ln.x, ln.z, f.leg);
+    m.box(ln.x, gy + ln.h / 2, ln.z, 0.8, ln.h, 0.8, C.darkWood);
+    const glow = 2.9 + Math.sin(t * 3 + ln.z) * 0.4;
+    m.ball(ln.x, gy + ln.h + 2, ln.z, glow, glow * 1.25, glow, hex('#ffb703'), 8, 5);
+    m.cone(ln.x, gy + ln.h + 4.4, ln.z, 3.4, 2.6, C.red, 6);
+  }
+  // The ridge hawk: a dark hunter circling the left wing on leg 7.
+  if (venue === 'ridge' && f.gateIndex >= 2 && !f.landed) {
+    const a = t * 0.85;
+    const hx = f.pos.x - 46 + Math.cos(a) * 26, hy = f.pos.y + 15 + Math.sin(t * 1.7) * 4,
+          hz = f.pos.z - 58 + Math.sin(a) * 26;
+    const flap = Math.sin(t * 7.5);
+    m.ball(hx, hy, hz, 1.5, 1.15, 3.6, hex('#4a3226'), 8, 4);
+    m.ball(hx, hy + 0.8, hz - 3.6, 0.85, 0.8, 0.95, hex('#f8f9fa'), 7, 4);
+    m.tube([hx, hy + 0.6, hz - 4.2], [hx, hy + 0.2, hz - 6.2], 0.42, 0.08, hex('#e9c46a'), 5);
+    for (const sd of [-1, 1]) {
+      m.quad([hx + sd * 0.8, hy + 0.5, hz - 1.6],
+             [hx + sd * 8.6, hy + 0.5 + flap * 3.4, hz + 0.6],
+             [hx + sd * 8.6, hy + 0.5 + flap * 3.4, hz + 3.4],
+             [hx + sd * 0.8, hy + 0.4, hz + 2.6], hex('#5f4632'));
+    }
+    m.box(hx, hy + 0.2, hz + 4.6, 3.6, 0.35, 2.6, hex('#b30f22'));
+  }
   f.course.gates.forEach((g, i) => {
     const active = i === f.gateIndex;
     const done = g.clean !== null;
     const colA = done ? (g.clean ? hex('#2a9d8f') : C.grey) : C.amber;
     const colB = done ? hex('#d8f3dc') : C.white;
     const pulse = active ? 1 + Math.sin(t * 4) * 0.03 : 1;
-    m.ring(g.x, g.y, g.z, g.r * pulse, active ? 1.3 : 0.85, colA, colB);
+    const glowGate = venue === 'fog' || venue === 'dusk';
+    m.ring(g.x, g.y, g.z, g.r * pulse, active ? (glowGate ? 1.9 : 1.3) : 0.85,
+           glowGate && !done ? hex('#ffd166') : colA, colB);
+    if (glowGate && !done) // bell lanterns at the ring's shoulders
+      for (const sd of [-1, 1])
+        m.ball(g.x + sd * g.r * 0.72, g.y + g.r * 0.72, g.z, 2.3, 2.8, 2.3, hex('#ffb703'), 8, 5);
     for (const s of [-1, 1]) {
       m.box(g.x + s * g.r, g.y / 2, g.z, 1.3, g.y, 1.3, C.wood);
       const flagWave = Math.sin(t * 6 + i + s) * 0.35;
@@ -462,7 +618,7 @@ function buildCourse(m, f, t) {
   }
   for (let i = 0; i < 6; i++) {
     const x = r.x + 46 + (i % 2) * 24, z = r.z + 66 - i * 44;
-    const y = terrainHeight(x, z);
+    const y = terrainHeight(x, z, f.leg);
     m.box(x, y + 5, z, 16, 10, 14, C.canvas);
     m.cone(x, y + 10, z, 13.5, 9.5, C.wood, 4);
     m.box(x, y + 4.5, z - 7.2, 4.5, 7, 0.5, C.darkWood);
@@ -516,7 +672,8 @@ export function createRenderer(canvas) {
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     lastW = canvas.clientWidth; lastH = canvas.clientHeight;
     gl.viewport(0, 0, w, h);
-    const sky = f.leg.sky;
+    const pal = paletteOf(f.leg);
+    const sky = pal.horizon;
     gl.clearColor(sky[0], sky[1], sky[2], 1);
     gl.enable(gl.DEPTH_TEST);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -538,18 +695,18 @@ export function createRenderer(canvas) {
     lastMVP = mvp;
 
     const skyMesh = new Mesh();
-    buildSky(skyMesh, eye, f.leg);
+    buildSky(skyMesh, eye, f.leg, pal, t);
     gl.depthMask(false);
     drawMesh(skyMesh, mvp, eye, sky, 0, 0);
     gl.depthMask(true);
 
     const cloudMesh = new Mesh();
-    buildClouds(cloudMesh, f.pos.z, t);
+    buildClouds(cloudMesh, f.pos.z, t, f.leg, pal);
     drawMesh(cloudMesh, mvp, eye, sky, f.leg.fog * 0.55, 0.3);
 
     const m = new Mesh();
-    buildTerrain(m, f.pos.z);
-    buildCourse(m, f, t);
+    buildTerrain(m, f.pos.z, f.leg, pal, t);
+    buildCourse(m, f, t, pal);
     const tips = buildGlider(m, f, t);
     const cranePos = f.cranes.map(c => buildCrane(m, f, c, t));
     const arms = { '-1': [], '1': [] };
