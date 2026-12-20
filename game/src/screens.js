@@ -1,7 +1,7 @@
 // Title, migration map, flock gallery, feat list and leg debrief.
 // The formation-V logo lives on these screens, where it is relevant.
 
-import { LEGS, RIGS } from './data-legs.js';
+import { LEGS, RIGS, REFITS, SCALE_STRIP } from './data-legs.js';
 import { flockSlots, FEATS } from './data-flock.js';
 
 const $ = id => document.getElementById(id);
@@ -39,8 +39,8 @@ export function showTitle(game, actions) {
   $('screenIntro').hidden = false;
   const done = Object.keys(game.grades).length;
   $('screenBody').innerHTML =
-    `<p>9 migration legs · 3 pedal gliders · 27 named cranes · 24 feats.
-     ${done ? `Legs roosted: <b>${done}/9</b> · feats earned: <b>${game.feats.size}/24</b>.` : 'Old Sef is waiting on the reed roost.'}</p>` + guideGridHtml();
+    `<div class="scaleStrip">${SCALE_STRIP}</div>
+     <p>${done ? `Legs roosted: <b>${done}/9</b> · feats: <b>${game.feats.size}/24</b> · feathers: <b>${game.feathers}</b> · refits fitted: <b>${game.refits.size}/6</b>.` : 'Old Sef is waiting on the reed roost. Every leg carries its own mission; feathers buy refits between legs.'}</p>` + guideGridHtml();
   nav([
     [`▶ Fly Leg ${game.legIndex + 1} · ${LEGS[game.legIndex].name}`, () => actions.fly(game.legIndex)],
     ['Migration Map', () => showMap(game, actions), true],
@@ -84,7 +84,8 @@ export function showMap(game, actions) {
     `<div class="card"><b>${rig.name}</b>${i === game.rigIndex ? ' · rigged' : ''}<br>
      ${rig.wing}. ${rig.note}<br><button data-rig="${i}">Rig this glider</button></div>`).join('');
   $('screenBody').innerHTML =
-    `<p><b>Migration map</b> — nine venues, nine weathers. Gates narrow, shear rises, Old Sef tires faster.</p>
+    `<div class="scaleStrip">${SCALE_STRIP}</div>
+     <p><b>Migration map</b> — nine venues, nine missions. Feathers <b>${game.feathers}</b> · refits <b>${game.refits.size}/6</b>.</p>
      <div id="routeMap">
        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
          <rect width="100" height="100" fill="#bfe0ea"/>
@@ -100,8 +101,8 @@ export function showMap(game, actions) {
          <span>${sel.icon}</span></div>
        <div id="legPreviewText">
          <b>Leg ${sel.n} · ${sel.name}</b>${selGrade ? ` · grade ${selGrade}` : ''}${selLocked ? ' · locked — roost the previous leg first' : ''}<br>
-         ${sel.blurb}<br>
-         <span class="legMeta">${sel.from} → ${sel.to} · ${sel.gates} gates · ${sel.obstacle}</span>
+         ${sel.blurb}          <span class="legMeta">${sel.from} → ${sel.to} · ${sel.gates} gates · ${sel.obstacle}</span><br>
+         <span class="missionLine">MISSION ${sel.mission.label} — ${sel.mission.detail} · +400</span>
        </div>
        ${selLocked ? '' : `<button id="flySel">▶ Fly Leg ${sel.n}</button>`}
      </div>
@@ -159,15 +160,56 @@ export function showDebrief(game, flight, actions) {
     ['Ribbon saves', '+50 each', b.saves],
     ['Old Sef brought home', f.sefLoose ? 'still loose' : '+150', b.sef],
     [`Landing grade ${f.landed.grade}`, 'roost runway', b.landing],
+    [`Mission ${f.mission.label}`, f.mission.done ? 'complete · grade +8' : f.mission.detail, b.mission],
   ].map(([what, note, pts]) => `<tr><td><b>${what}</b></td><td>${note}</td><td><b>${pts}</b></td></tr>`).join('');
   $('screenBody').innerHTML =
     `<p><b>Leg ${f.leg.n} · ${f.leg.name} — roosted, grade ${f.landed.grade}.</b>
      The flock settles one by one into the reeds${f.sefLoose ? ', Old Sef still circling out in the dusk' : ', Old Sef last and proud'}.</p>
      <table>${rows}</table>
-     <p class="total">TOTAL ${f.score.toLocaleString('en-US')} points</p>`;
+     <p class="total">TOTAL ${f.score.toLocaleString('en-US')} points · +${f.feathersEarned} feathers</p>
+     <div class="scaleStrip">${SCALE_STRIP}</div>`;
   const next = f.leg.n < 9;
   nav([
-    ...(next ? [[`▶ Fly Leg ${f.leg.n + 1} · ${LEGS[f.leg.n].name}`, () => actions.fly(f.leg.n)]] : []),
+    ['⚙ Roost refit — spend feathers', () => showRefit(game, flight, actions)],
+    ...(next ? [[`▶ Fly Leg ${f.leg.n + 1} · ${LEGS[f.leg.n].name}`, () => actions.fly(f.leg.n), true]] : []),
+    ['Migration Map', () => showMap(game, actions), true],
+    ['← Title', () => showTitle(game, actions), true],
+  ]);
+}
+
+// Roost refit: pick 1 of 3 trades between legs, paid in feathers.
+// The offer rotates by leg so the full set of six cycles through.
+export function showRefit(game, flight, actions) {
+  $('screen').hidden = false;
+  $('logoRow').style.display = 'none';
+  $('hud').hidden = true;
+  $('screenIntro').hidden = true;
+  const f = flight;
+  const start = (f.leg.n - 1) % REFITS.length;
+  const offer = [0, 1, 2].map(i => REFITS[(start + i) % REFITS.length]);
+  const cards = offer.map(r => {
+    const owned = game.refits.has(r.id);
+    const afford = game.feathers >= r.cost;
+    return `<div class="card refitCard ${owned ? 'owned' : ''}">
+      <div class="refitIcon">${r.icon}</div><b>${r.name}</b>
+      <div class="refitCost">${owned ? 'FITTED ✓' : r.cost + ' feathers'}</div>
+      <div class="refitPlus">▲ ${r.plus}</div>
+      <div class="refitMinus">▼ ${r.minus}</div>
+      ${owned ? '' : `<button data-refit="${r.id}" ${afford ? '' : 'disabled'}>${afford ? 'Fit refit' : 'Need ' + r.cost + ' feathers'}</button>`}
+    </div>`;
+  }).join('');
+  $('screenBody').innerHTML =
+    `<p><b>Roost refit</b> — Leg ${f.leg.n} grade ${f.landed ? f.landed.grade : '—'} ·
+     ${f.score.toLocaleString('en-US')} pts · mission ${f.mission.label} ${f.mission.done ? '✓ +400' : 'missed'} ·
+     <b>${game.feathers} feathers</b> in the pouch (+${f.feathersEarned} this leg).</p>
+     <div class="grid refitGrid">${cards}</div>
+     <p class="refitNote">Fitted: <b>${game.refits.size}/6</b>${game.refits.size ? ' — ' + REFITS.filter(r => game.refits.has(r.id)).map(r => r.name).join(' · ') : ' — none yet'}. Refits stay fitted for every leg after; each one trades, none is free.</p>
+     <div class="scaleStrip">${SCALE_STRIP}</div>`;
+  $('screenBody').querySelectorAll('[data-refit]').forEach(b =>
+    b.onclick = () => { actions.buyRefit(b.dataset.refit); showRefit(game, flight, actions); });
+  const next = f.leg.n < 9;
+  nav([
+    ...(next ? [[`▶ Fly Leg ${f.leg.n + 1} · ${LEGS[f.leg.n].name} · ${LEGS[f.leg.n].mission.label}`, () => actions.fly(f.leg.n)]] : []),
     ['Migration Map', () => showMap(game, actions), true],
     ['← Title', () => showTitle(game, actions), true],
   ]);

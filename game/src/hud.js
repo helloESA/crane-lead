@@ -2,7 +2,7 @@
 // squadron formation panel with forecast, decision card, point popups,
 // banners, warnings and the wooden instrument dashboard.
 
-import { forecast, headingDeg } from './flight-model.js';
+import { forecast, headingDeg, missionProgress } from './flight-model.js';
 
 const $ = id => document.getElementById(id);
 const COMPASS = ['N','NE','E','SE','S','SW','W','NW'];
@@ -88,6 +88,7 @@ export function updateHud(flight, renderer) {
   $('spdVal').textContent = Math.round(f.speed * 3.6);
   $('altVal').textContent = Math.max(0, Math.round(f.pos.y * 32)).toLocaleString('en-US');
   $('scoreVal').textContent = f.score.toLocaleString('en-US');
+  $('missionLine').textContent = missionProgress(f);
   $('legTitle').textContent = `LEG ${f.leg.n} · ${f.leg.name.toUpperCase()}`;
   const dark = Math.max(0, Math.ceil(f.darkLeft));
   $('darkVal').textContent = `${Math.floor(dark / 60)}:${String(dark % 60).padStart(2, '0')}`;
@@ -149,7 +150,7 @@ export function updateHud(flight, renderer) {
     'CANYON WALL — CENTRE THE V': 'canyon wall' }[fc.venueNote];
   $('forecastText').textContent = shortNote
     ? `${shortNote}, Sef ${fc.sefIn10} s`
-    : `shear ${fc.shearSide[0].toUpperCase()}, Sef ${fc.sefIn10} s`;
+    : `shear ${fc.shearSide[0].toUpperCase()} ${fc.shearKt}kt · Sef ${fc.sefIn10}s · E${Math.round(f.flockEnergy)}`;
 
   const worst = Math.max(f.strainL, f.strainR);
   const warn = $('warning');
@@ -222,4 +223,5 @@ export function updateHud(flight, renderer) {
     if (crane && crane.name !== 'Old Sef') dot.className = crane.scatter > 0.4 ? 'loose' : '';
   });
   $('decisionCard').hidden = !f.decisionOpen;
+  $('forecast').hidden = f.decisionOpen; // decision card carries the numbers
 }

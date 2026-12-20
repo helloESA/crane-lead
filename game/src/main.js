@@ -1,13 +1,13 @@
 // Crane Lead entry point: game state, main loop, event juice wiring.
 // Lead 27 named cranes through every Formation Gate before dark.
 
-import { LEGS, RIGS } from './data-legs.js';
+import { LEGS, RIGS, REFITS } from './data-legs.js';
 import { FEATS } from './data-flock.js';
 import { newFlight, stepFlight, takeDecision } from './flight-model.js';
 import { createRenderer } from './gl-renderer.js';
 import { createInput } from './input.js';
 import { updateHud, buildVDiagram, showBanner, showPointPopup, showRadio, showFeat } from './hud.js';
-import { showTitle, showMap, showDebrief, showFailure, showGallery, showFeats } from './screens.js';
+import { showTitle, showMap, showDebrief, showRefit, showFailure, showGallery, showFeats } from './screens.js';
 import * as sfx from './audio-juice.js';
 
 const stage = document.getElementById('stage');
@@ -15,7 +15,7 @@ const renderer = createRenderer(document.getElementById('gl'));
 const input = createInput(stage);
 
 const game = {
-  legIndex: 0, rigIndex: 0, unlocked: 0, grades: {}, feats: new Set(),
+  legIndex: 0, rigIndex: 0, unlocked: 0, grades: {}, feats: new Set(), feathers: 0, refits: new Set(),
   rigsFlown: new Set(), decisionsTaken: new Set(), view: 'chase', mode: 'title',
   guide: false, guideAuto: false, paused: false,
 };
@@ -25,6 +25,8 @@ try {
     game.unlocked = saved.unlocked || 0;
     game.grades = saved.grades || {};
     game.feats = new Set(saved.feats || []);
+    game.feathers = saved.feathers || 0;
+    game.refits = new Set(saved.refits || []);
     game.legIndex = Math.min(game.unlocked, 8);
   }
 } catch (e) { /* fresh flock */ }
@@ -32,11 +34,12 @@ function save() {
   try {
     localStorage.setItem('crane-lead', JSON.stringify({
       unlocked: game.unlocked, grades: game.grades, feats: [...game.feats],
+      feathers: game.feathers, refits: [...game.refits],
     }));
   } catch (e) { /* memory only */ }
 }
 
-let flight = newFlight(LEGS[3], RIGS[0]);
+let flight = newFlight(LEGS[3], RIGS[0], [...game.refits]);
 flight.pos = { x: 0, y: 75, z: 120 };
 
 function earnFeat(index) {
@@ -58,7 +61,7 @@ function startLeg(index) {
   game.guideAuto = index === 0;
   game.rigsFlown.add(game.rigIndex);
   if (game.rigsFlown.size >= 3) earnFeat(20);
-  flight = newFlight(LEGS[index], RIGS[game.rigIndex]);
+  flight = newFlight(LEGS[index], RIGS[game.rigIndex], [...game.refits]);
   document.getElementById('screen').hidden = true;
   document.getElementById('hud').hidden = false;
   buildVDiagram(flight);
@@ -67,14 +70,21 @@ function startLeg(index) {
     // Tutorial callout names exactly the guide-strip keys.
     showRadio('Roost keeper', 'W/S pedal · A/D bank gently · ↑/↓ pitch · F flap · C camera.', 6);
   } else {
-    showRadio('Roost keeper', `${flight.leg.from} to ${flight.leg.to}. ${flight.leg.obstacle}.`, 4);
+    showRadio('Roost keeper', `Mission ${flight.leg.mission.label}: ${flight.leg.mission.detail}.`, 5);
   }
   sfx.craneCall();
 }
 
 const actions = {
   fly: startLeg,
-  rigChanged: () => { flight = newFlight(LEGS[game.legIndex], RIGS[game.rigIndex]); },
+  rigChanged: () => { flight = newFlight(LEGS[game.legIndex], RIGS[game.rigIndex], [...game.refits]); },
+  buyRefit: (id) => {
+    const r = REFITS.find(x => x.id === id);
+    if (!r || game.refits.has(id) || game.feathers < r.cost) return;
+    game.feathers -= r.cost; game.refits.add(id); save();
+    sfx.featFanfare();
+    showBanner(`REFIT FITTED · ${r.name.toUpperCase()}`, 3);
+  },
   resume: () => {
     game.paused = false;
     document.getElementById('screen').hidden = true;
@@ -145,7 +155,15 @@ function handleEvents() {
       sfx.warningCall();
       showBanner('OLD SEF IS FALLING BEHIND');
       showRadio('Old Sef', 'Do not wait. …Wait a little.');
+    } else if (kind === 'mission-hit') {
+      sfx.bellGate(4);
+      showBanner(`${flight.mission.label} ${arg}/${flight.mission.goal}`);
+    } else if (kind === 'mission-done') {
+      sfx.featFanfare();
+      showBanner(`MISSION ${arg} COMPLETE +400`);
+      showRadio('Mira', 'Mission done, lead. The flock felt that one.');
     } else if (kind === 'landed') {
+      game.feathers += flight.feathersEarned;
       sfx.landingThump(arg);
       game.grades[flight.leg.n - 1] = arg;
       game.unlocked = Math.max(game.unlocked, Math.min(8, flight.leg.n));
@@ -175,7 +193,7 @@ function handleEvents() {
 function stageShot(name) {
   const legShot = /^leg([1-9])$/.exec(name);
   const leg = legShot ? LEGS[Number(legShot[1]) - 1] : LEGS[3];
-  flight = newFlight(leg, RIGS[0]);
+  flight = newFlight(name === 'cockpit' ? LEGS[5] : leg, RIGS[0], ['bell-harness']);
   const gate = flight.course.gates[3];
   flight.course.gates.forEach((g, i) => { if (i < 3) g.clean = true; });
   flight.gateIndex = 3;
@@ -186,7 +204,7 @@ function stageShot(name) {
   flight.integrity = 82; flight.strainR = 0.78; flight.sefEnergy = 34;
   flight.roll = 0.18; flight.pitch = 0.07; flight.vsi = 1.6; flight.flap = 1;
   flight.windKt = 14; flight.windFrom = 135;
-  flight.breakdown = { gates: 2400, holding: 860, saves: 100, sef: 150, landing: 200 };
+  flight.breakdown = { gates: 2400, holding: 860, saves: 100, sef: 150, landing: 200, mission: 475 };
   game.mode = 'fly';
   game.guide = false; game.guideAuto = false;
   document.getElementById('screen').hidden = true;
@@ -202,9 +220,18 @@ function stageShot(name) {
   if (name === 'cockpit') {
     game.view = 'cockpit';
     document.getElementById('cockpitFrame').hidden = false;
-    showBanner('COCKPIT · GATE 4 AHEAD', 60);
+    showBanner('COCKPIT · SLOT THREAD · 0 SCRAPES', 60);
+  }
+  if (name === 'refit') {
+    flight.landed = { grade: 'A', pts: 200 };
+    flight.course.gates.forEach(g => { g.clean = true; });
+    flight.mission.done = true; flight.feathersEarned = 8; flight.score = 4185;
+    game.feathers = 9; game.refits = new Set(['bell-harness']);
+    game.mode = 'debrief';
+    showRefit(game, flight, actions);
   }
   if (name === 'debrief') {
+    flight.mission.done = true; flight.feathersEarned = 8; game.feathers = 9;
     flight.landed = { grade: 'A', pts: 200 };
     flight.course.gates.forEach(g => { g.clean = true; });
     flight.score = 3710;

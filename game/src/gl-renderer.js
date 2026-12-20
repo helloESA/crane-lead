@@ -609,6 +609,17 @@ function buildCourse(m, f, t, pal) {
       m.ball(g.x + s * g.r, g.y + g.r * 0.55 + 1.6, g.z, 1.1, 1.1, 1.1, C.brass, 7, 4);
     }
   });
+  // Mission markers: survey buoys / mail drop / straggler / lanterns.
+  for (const mk of f.course.markers || []) {
+    const gy = terrainHeight(mk.x, mk.z, f.leg);
+    m.box(mk.x, (gy + mk.y) / 2, mk.z, 1.1, Math.max(4, mk.y - gy), 1.1, C.wood);
+    const pulse = 1 + Math.sin(t * 4 + mk.z) * 0.12;
+    m.ball(mk.x, mk.y, mk.z, 3.4 * pulse, 4.0 * pulse, 3.4 * pulse,
+           mk.hit ? hex('#2a9d8f') : hex('#ffb703'), 9, 6);
+    m.ring(mk.x, mk.y, mk.z, 9.5 * pulse, 0.9, mk.hit ? hex('#2a9d8f') : C.red, C.white);
+    m.box(mk.x + 4.6, mk.y + 4.4, mk.z, 6.4, 2.0, 0.35, mk.hit ? hex('#2a9d8f') : C.red,
+          Math.sin(t * 5 + mk.z) * 0.3);
+  }
   const r = f.course.runway;
   for (let i = 0; i < 14; i++)
     m.box(r.x, 0.5, r.z + 120 - i * 18, 34, 1, 15, i % 2 ? C.wood : C.sand);

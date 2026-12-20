@@ -19,6 +19,7 @@ export const LEGS = [
   { n: 1, name: 'Delta Dawn', venue: 'delta', icon: '☀', from: 'Reed Roost', to: 'First Water',
     gates: 4, gateR: 27, shear: 4, wind: 2, dark: 150, fog: 0.0015,
     obstacle: 'gentle dawn thermals · wide gates',
+    mission: { kind: 'clean', label: 'FIRST FLIGHT', detail: 'Clean 3 gates with the V intact', goal: 3 },
     blurb: 'Flooded paddy mirrors at first light. Learn the ribbons here.',
     layout: 'gentle', weather: { thermal: 2.2 },
     palette: { horizon: '#f7e7c3', mid: '#bfe6ef', zenith: '#5db9d6', sun: '#fff3c4', sunY: 0.22,
@@ -30,6 +31,7 @@ export const LEGS = [
   { n: 2, name: 'Reed Maze', venue: 'reed', icon: '≋', from: 'First Water', to: 'Maze Bend',
     gates: 5, gateR: 24, shear: 6, wind: 4, dark: 150, fog: 0.0019,
     obstacle: 'zigzag gates between reed towers',
+    mission: { kind: 'survey', label: 'REED SURVEY', detail: 'Fly low over 3 survey buoys', goal: 3 },
     blurb: 'A green maze of reed towers. Gates zigzag low between the walls.',
     layout: 'zigzag', weather: { towerGust: 5 },
     palette: { horizon: '#eef3c8', mid: '#a8d8b9', zenith: '#4f9d8f', sun: '#fff8d6', sunY: 0.34,
@@ -41,6 +43,7 @@ export const LEGS = [
   { n: 3, name: 'Salt Flats', venue: 'salt', icon: '✦', from: 'Maze Bend', to: 'White Pan',
     gates: 5, gateR: 23, shear: 8, wind: 5, dark: 145, fog: 0.0011,
     obstacle: 'wild salt thermals lift the V',
+    mission: { kind: 'energy', label: 'THIN-ENERGY FERRY', detail: 'Roost with flock energy 55+ — pedal light', goal: 55 },
     blurb: 'White-pink salt pans under hard glare. Thermals toss the flock up.',
     layout: 'thermal', weather: { thermal: 7.5 },
     palette: { horizon: '#ffe9ec', mid: '#cdeffb', zenith: '#6ec6e8', sun: '#ffffff', sunY: 0.52,
@@ -52,6 +55,7 @@ export const LEGS = [
   { n: 4, name: 'Shear Coast', venue: 'coast', icon: '≈', from: 'White Pan', to: 'Cliff Roost',
     gates: 6, gateR: 22, shear: 13, wind: 9, dark: 140, fog: 0.0016,
     obstacle: 'cliff shear shoves the V sideways',
+    mission: { kind: 'mail', label: 'CLIFF MAIL', detail: 'Drop the mail pouch at the cliff marker, slow', goal: 1 },
     blurb: 'Sea cliffs and breaking surf. The shear line never lets go.',
     layout: 'coast', weather: { shearMul: 1.45 },
     palette: { horizon: '#ffe3c2', mid: '#9fd8e8', zenith: '#3d8bc2', sun: '#ffd9a0', sunY: 0.30,
@@ -63,6 +67,7 @@ export const LEGS = [
   { n: 5, name: 'Fog Marsh', venue: 'fog', icon: '☁', from: 'Cliff Roost', to: 'Grey Water',
     gates: 6, gateR: 22, shear: 7, wind: 4, dark: 140, fog: 0.0052,
     obstacle: 'thick fog · gates ring with bells',
+    mission: { kind: 'threaded', label: 'BELL LINE', detail: 'Thread 5 fog gates by their bells', goal: 5 },
     blurb: 'Grey marsh fog swallows the course. Follow the glowing bell gates.',
     layout: 'fogline', weather: { fogVis: 1 },
     palette: { horizon: '#e8ece7', mid: '#c3cfc9', zenith: '#8fa5a0', sun: '#f2f2e4', sunY: 0.26,
@@ -74,6 +79,7 @@ export const LEGS = [
   { n: 6, name: 'Canyon Thermals', venue: 'canyon', icon: '⛰', from: 'Grey Water', to: 'Red Slot',
     gates: 6, gateR: 21, shear: 11, wind: 8, dark: 140, fog: 0.0013,
     obstacle: 'narrow walls · up and down drafts',
+    mission: { kind: 'nowall', label: 'SLOT THREAD', detail: 'Thread the canyon with zero wall scrapes', goal: 0 },
     blurb: 'An orange slot canyon. Walls squeeze the V; drafts alternate.',
     layout: 'canyon', weather: { wallHalf: 74, draft: 6.5 },
     palette: { horizon: '#ffd9a8', mid: '#f2b880', zenith: '#7fb2d9', sun: '#ffe3b3', sunY: 0.44,
@@ -85,6 +91,7 @@ export const LEGS = [
   { n: 7, name: 'Hawk Ridge', venue: 'ridge', icon: '▲', from: 'Red Slot', to: 'Pine Roost',
     gates: 7, gateR: 20, shear: 12, wind: 8, dark: 135, fog: 0.0016,
     obstacle: 'a ridge hawk scatters the V',
+    mission: { kind: 'rescue', label: 'STRAGGLER RESCUE', detail: 'Reach Jun the straggler, hold calm 3 s', goal: 3 },
     blurb: 'Pine ridge tops in thin air. Something hunts the left wing.',
     layout: 'ridge', weather: { hawk: 1 },
     palette: { horizon: '#f2e3bd', mid: '#a8d0e0', zenith: '#4a90c2', sun: '#fff0c0', sunY: 0.38,
@@ -96,6 +103,7 @@ export const LEGS = [
   { n: 8, name: 'Storm Edge', venue: 'storm', icon: '⚡', from: 'Pine Roost', to: 'Rain Wall',
     gates: 7, gateR: 19, shear: 17, wind: 13, dark: 130, fog: 0.0030,
     obstacle: 'random gusts · slanting rain',
+    mission: { kind: 'timeleft', label: 'BEAT THE STORM', detail: 'Roost with 35 s of dark to spare', goal: 35 },
     blurb: 'The grey-purple edge of a storm. Gusts arrive unannounced.',
     layout: 'storm', weather: { gust: 9 },
     palette: { horizon: '#b8b3cc', mid: '#8d94b8', zenith: '#4c5578', sun: '#d9d4e8', sunY: 0.20,
@@ -107,6 +115,7 @@ export const LEGS = [
   { n: 9, name: 'Home Roost Dusk', venue: 'dusk', icon: '☾', from: 'Rain Wall', to: 'Winter Roost',
     gates: 8, gateR: 18, shear: 14, wind: 9, dark: 125, fog: 0.0021,
     obstacle: 'narrow final gates · Old Sef fragile',
+    mission: { kind: 'lantern', label: 'LANTERN RUN', detail: 'Light 4 roost lanterns on the way home', goal: 4 },
     blurb: 'Gold-purple dusk and lantern light. Bring Old Sef home.',
     layout: 'dusk', weather: { sefDrain: 1.9 },
     palette: { horizon: '#ffb37a', mid: '#c97a9c', zenith: '#4a4478', sun: '#ffb37a', sunY: 0.10,
@@ -116,6 +125,32 @@ export const LEGS = [
       ridge: ['#7a5c7a', '#5c4470', '#42305c'] },
     map: [94, 52] },
 ];
+
+
+// Roost refits: pick 1 of 3 between legs, paid in feathers earned from
+// clean gates, landing grade and the leg mission. Every refit is a
+// trade, never a free upgrade, and its numbers bite in the flight model.
+export const REFITS = [
+  { id: 'ribbon-silk', name: 'Ribbon Silk', icon: '≋', cost: 3,
+    plus: 'Ribbon grip +20% — bank harder, snap later', minus: 'Pedal power −8%',
+    mods: { grip: 1.20, pedal: 0.92 } },
+  { id: 'light-frame', name: 'Light Frame', icon: '◇', cost: 3,
+    plus: 'Stall speed −9 km/h — float the landing', minus: 'Shear shoves +25% harder',
+    mods: { stall: -2.5, shove: 1.25 } },
+  { id: 'bell-harness', name: 'Bell Harness', icon: '♪', cost: 4,
+    plus: 'Old Sef timer drains 25% slower', minus: 'Multiplier climbs every 2nd clean gate',
+    mods: { sefDrain: 0.75, multSlow: 1 } },
+  { id: 'wide-flap', name: 'Wide Flap Canvas', icon: '▭', cost: 2,
+    plus: 'Touch down 14 km/h faster, still safe', minus: 'Turn rate −6%',
+    mods: { landSpeed: 4, turn: 0.94 } },
+  { id: 'thermal-bellows', name: 'Thermal Bellows', icon: '☀', cost: 3,
+    plus: 'Thermal lift +35% — ride the pans', minus: 'Flock energy drains 15% faster',
+    mods: { thermal: 1.35, energyDrain: 1.15 } },
+  { id: 'storm-rudder', name: 'Storm Rudder', icon: '⚡', cost: 4,
+    plus: 'Gusts and shear shove 30% less', minus: 'Pedal power −5%',
+    mods: { shove: 0.70, pedal: 0.95 } },
+];
+export const SCALE_STRIP = '9 LEGS · 27 NAMED CRANES · 3 RIGS · 24 FEATS · 6 REFITS · 9 MISSIONS';
 
 // Gate course per venue layout: each leg flies a different line, and the
 // course carries the venue props the model and renderer share (thermal
@@ -170,7 +205,17 @@ export function gateCourse(leg) {
     for (let i = 0; i < 16; i++)
       lanterns.push({ x: Math.sin(i * 1.35) * 72, z: -140 - i * 118, h: 26 + (i % 3) * 7 });
   }
-  return { gates, runway, thermals, towers, lanterns };
+  // Mission markers: buoys, mail drop, straggler, lanterns — physical
+  // points the model scores when the V reaches them.
+  const markers = [];
+  const kind = (leg.mission || {}).kind;
+  const at = (gi, dx, dy) => { const g = gates[Math.min(gi, gates.length - 1)];
+    return { x: g.x + dx, y: dy !== undefined ? dy : g.y - 8, z: g.z + 60, hit: false }; };
+  if (kind === 'survey') markers.push(at(0, 44, 42), at(2, -48, 42), at(4, 44, 42));
+  if (kind === 'mail') markers.push(at(3, 52, 52));
+  if (kind === 'rescue') markers.push(at(5, -58));
+  if (kind === 'lantern') markers.push(at(0, 46), at(2, -46), at(4, 46), at(6, -40));
+  return { gates, runway, thermals, towers, lanterns, markers };
 }
 
 // The canyon slot centre wanders; walls sit wallHalf either side of it.
